@@ -1,0 +1,4163 @@
+<html lang="de"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trainingsplan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:        #2563eb;
+      --blue-light:  #eff6ff;
+      --blue-dark:   #1d4ed8;
+      --yellow-bg:   #fffbeb;
+      --yellow-bd:   #fde68a;
+      --yellow-tx:   #92400e;
+      --red:         #dc2626;
+      --red-light:   #fee2e2;
+      --green-bg:    #f0fdf4;
+      --green-bd:    #bbf7d0;
+      --green-tx:    #166534;
+      --orange-bg:   #fff7ed;
+      --orange-bd:   #fed7aa;
+      --orange-tx:   #c2410c;
+      --purple-bg:   #faf5ff;
+      --purple-bd:   #e9d5ff;
+      --purple-tx:   #7c3aed;
+      --g50:  #f9fafb;
+      --g100: #f3f4f6;
+      --g200: #e5e7eb;
+      --g300: #d1d5db;
+      --g400: #9ca3af;
+      --g500: #6b7280;
+      --g600: #4b5563;
+      --g700: #374151;
+      --g800: #1f2937;
+      --g900: #111827;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--g50);
+      color: var(--g800);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ──────────────────────────────────────────── */
+    .header {
+      background: #fff;
+      border-top: 3px solid var(--blue);
+      border-bottom: 1px solid var(--g200);
+      padding: 13px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title { font-size: 19px; font-weight: 800; color: var(--blue); line-height: 1.2; }
+    .header-sub   { font-size: 12px; color: var(--g400); margin-top: 1px; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-trainer { background: var(--blue-light); color: var(--blue); }
+    .badge-notes   { background: var(--yellow-bg); color: var(--yellow-tx); }
+
+    /* ── LANGUAGE SWITCH ─────────────────────────────────── */
+    .lang-switch { display: flex; background: var(--g100); border-radius: 20px; padding: 2px; gap: 2px; flex-shrink: 0; }
+    .lang-btn {
+      border: none; background: transparent; padding: 4px 10px; border-radius: 16px;
+      font-size: 12px; font-weight: 700; color: var(--g500); cursor: pointer;
+    }
+    .lang-btn.active { background: #fff; color: var(--blue); box-shadow: var(--shadow); }
+
+    /* ── BUTTONS ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+    .btn-primary  { background: var(--blue);  color: #fff; }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-outline  { background: #fff; color: var(--g700); border: 1px solid var(--g300); }
+    .btn-outline:hover { background: var(--g50); }
+    .btn-ghost    { background: transparent; color: var(--g500); }
+    .btn-ghost:hover { background: var(--g100); color: var(--g700); }
+    .btn-danger   { background: var(--red-light); color: var(--red); }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 5px 10px; font-size: 13px; }
+    .btn-icon { padding: 6px; border-radius: 6px; }
+    .btn:disabled { opacity: .4; cursor: default; }
+
+    /* ── LAYOUT ──────────────────────────────────────────── */
+    .content {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 100px;
+    }
+
+    /* ── WEEK NAV ─────────────────────────────────────────── */
+    .week-nav {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .week-arrow {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      background: var(--blue-light);
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      font-weight: 700;
+      transition: background .15s;
+      flex-shrink: 0;
+    }
+    .week-arrow:hover:not(:disabled) { background: #dbeafe; }
+    .week-arrow:disabled { opacity: .3; cursor: default; }
+    .week-label {
+      flex: 1;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--g900);
+    }
+
+    /* ── DAY TABS ─────────────────────────────────────────── */
+    .day-tabs {
+      display: flex;
+      gap: 4px;
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+    .day-tab {
+      flex: 1;
+      min-width: 42px;
+      padding: 7px 4px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      transition: background .15s, transform .1s;
+    }
+    .day-tab-name  { display: block; font-size: 13px; font-weight: 600; color: var(--g500); }
+    .day-tab-count { display: block; font-size: 11px; color: var(--g400); margin-top: 2px; }
+    /* Aktiver Tag: kräftiges Blau */
+    .day-tab.active { background: var(--blue); }
+    .day-tab.active .day-tab-name,
+    .day-tab.active .day-tab-count { color: #fff; }
+    /* Tag mit Übungen: helles Blau + kräftigerer Text */
+    .day-tab.filled:not(.active) { background: var(--blue-light); }
+    .day-tab.filled:not(.active) .day-tab-name  { color: var(--blue); font-weight: 700; }
+    .day-tab.filled:not(.active) .day-tab-count { color: var(--blue); opacity: .75; }
+    .day-tab:not(.active):hover { background: var(--g100); }
+
+    /* ── EXERCISE CARDS ───────────────────────────────────── */
+    .exercise-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .ex-card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border-left: 4px solid var(--blue);
+      overflow: hidden;
+      transition: box-shadow .15s, transform .1s;
+    }
+    .ex-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+    .ex-head {
+      padding: 14px 14px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ex-num {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      box-shadow: 0 2px 6px rgba(37,99,235,.35);
+      cursor: default;
+      border: none;
+      font-family: inherit;
+    }
+    .ex-num.clickable { cursor: pointer; }
+    .ex-num.clickable:hover { filter: brightness(1.15); }
+    .ex-num.grouped { background: var(--purple-tx); box-shadow: 0 2px 6px rgba(124,58,237,.35); }
+
+    .ex-superset-link {
+      display: flex; align-items: center; justify-content: center;
+      gap: 6px;
+      margin: -4px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple-tx);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .ex-superset-link::before, .ex-superset-link::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: var(--purple-bg);
+    }
+    .ex-name {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--g900);
+      line-height: 1.3;
+    }
+    .ex-edit-btn { flex-shrink: 0; margin-top: -2px; }
+
+    /* Drag & Drop + Kopieren (nur Trainer) */
+    .ex-drag-handle {
+      cursor: grab;
+      flex-shrink: 0;
+      font-size: 18px;
+      color: var(--g300);
+      padding: 0 2px;
+      margin-top: -1px;
+      user-select: none;
+      display: none;
+    }
+    /* drag-handle visibility via JS gesteuert */
+    .ex-drag-handle:active { cursor: grabbing; }
+
+    .ex-copy-btn {
+      flex-shrink: 0;
+      margin-top: -2px;
+      display: none;
+    }
+
+    .ex-card.drag-over {
+      border-left-color: var(--green);
+      box-shadow: 0 0 0 2px var(--green);
+      transform: translateY(-2px);
+    }
+    .ex-card.dragging {
+      opacity: 0.4;
+    }
+
+    .ex-pills {
+      padding: 8px 14px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    /* Basis-Pill */
+    .pill {
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .pill-lbl { font-size: 11px; font-weight: 600; opacity: .75; }
+    .pill-val { font-size: 13px; }
+
+    /* Farb-Varianten der Pills */
+    .pill-sets      { background: var(--blue-light);   color: var(--blue-dark); }
+    .pill-reps      { background: var(--green-bg);     color: #15803d; }
+    .pill-pause     { background: var(--orange-bg);    color: var(--orange-tx); }
+    .pill-tempo     { background: var(--purple-bg);    color: var(--purple-tx); }
+    .pill-intensity { background: var(--red-light);    color: var(--red); }
+
+    .ex-video { padding: 8px 14px 0; }
+    .video-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      text-decoration: none;
+      transition: background .15s, border-color .15s;
+    }
+    .video-btn:hover { background: #dbeafe; border-color: #93c5fd; }
+    .video-btn-icon {
+      width: 22px; height: 22px;
+      background: var(--blue);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: 9px;
+      flex-shrink: 0;
+    }
+
+    .ex-notes {
+      margin: 10px 14px 14px;
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-bd);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .notes-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--yellow-tx);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 5px;
+    }
+    .notes-text { font-size: 14px; color: var(--g700); line-height: 1.5; white-space: pre-wrap; }
+    .notes-textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: var(--g700);
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 64px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    /* Spacer below last pill row */
+    .ex-bottom { height: 14px; }
+
+    /* ── EMPTY STATE ─────────────────────────────────────── */
+    .empty {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--g400);
+    }
+    .empty-icon { font-size: 42px; margin-bottom: 10px; }
+    .empty-title { font-size: 15px; font-weight: 600; color: var(--g500); }
+    .empty-sub   { font-size: 13px; margin-top: 4px; }
+
+    /* ── ADD EXERCISE BTN ────────────────────────────────── */
+    .add-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      background: #fff;
+      border: 2px dashed var(--g300);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--g400);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all .15s;
+    }
+    .add-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+    /* ── SAVE BANNER ─────────────────────────────────────── */
+    .save-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--g900);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,.25);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      white-space: nowrap;
+    }
+    .save-banner.show { opacity: 1; pointer-events: all; }
+
+    /* ── TOAST ───────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      padding: 9px 14px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-bd);
+      color: var(--green-tx);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all .25s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── MODAL ───────────────────────────────────────────── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      backdrop-filter: blur(2px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .modal-lg { max-width: 520px; }
+    .modal-head {
+      padding: 18px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; color: var(--g900); }
+    .modal-body  { padding: 16px 18px 20px; }
+
+    /* ── FORM ────────────────────────────────────────────── */
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--g600);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-bottom: 5px;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--g300);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--g800);
+      font-family: inherit;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .form-input:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .form-input.error { border-color: var(--red); }
+    .form-textarea { resize: vertical; min-height: 76px; }
+    .form-hint { font-size: 12px; color: var(--g400); margin-top: 4px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--g200);
+    }
+    .form-actions-left { margin-right: auto; }
+
+    /* ── PIN MODAL ───────────────────────────────────────── */
+    .pin-input { font-size: 22px; text-align: center; letter-spacing: 6px; }
+    .pin-error {
+      font-size: 13px;
+      color: var(--red);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* ── WEEK LIST ───────────────────────────────────────── */
+    .week-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px 12px;
+      background: var(--g50);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .week-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .week-item-name { font-size: 14px; font-weight: 600; color: var(--g800); }
+    .week-item-date { display: flex; align-items: center; gap: 8px; }
+    .week-item-date label { font-size: 12px; color: var(--g500); white-space: nowrap; }
+    .week-item-date input[type="date"] { padding: 6px 8px; font-size: 13px; width: auto; flex: 1; }
+
+    /* ── WEEK LABEL RANGE ────────────────────────────────── */
+    .week-label-range { font-weight: 500; font-size: 13px; color: var(--g400); }
+
+    /* ── OVERVIEW GRID ───────────────────────────────────── */
+    .overview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .overview-table th, .overview-table td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--g200); }
+    .overview-table th { color: var(--g500); font-weight: 600; font-size: 12px; }
+    .overview-week-label { text-align: left; font-weight: 700; color: var(--g800); white-space: nowrap; cursor: pointer; }
+    .overview-week-label:hover { color: var(--blue); }
+    .overview-week-sub { font-weight: 400; font-size: 11px; color: var(--g400); }
+    .overview-cell { cursor: pointer; border-radius: 6px; font-weight: 600; }
+    .overview-cell.has-ex { color: var(--blue); background: var(--blue-light); }
+    .overview-cell.empty { color: var(--g300); }
+    .overview-row-current .overview-week-label,
+    .overview-row-current td { background: var(--yellow-bg); }
+
+    /* ── HIDDEN BY DEFAULT ───────────────────────────────── */
+    [data-role="trainer"], [data-role="notes"] { display: none !important; }
+    body.mode-trainer [data-role="trainer"] { display: flex !important; }
+    body.mode-trainer [data-role="trainer"].block { display: block !important; }
+    body.mode-notes   [data-role="notes"]   { display: flex !important; }
+    body.mode-notes   [data-role="notes"].block { display: block !important; }
+
+    /* ── RESPONSIVE ─────────────────────────────────────── */
+    @media (max-width: 500px) {
+      .header-title { font-size: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .day-tab-name { font-size: 12px; }
+    }
+
+    /* ── PRIORITÄT, TAGS, SCHWERPUNKT, FILTER ────────────── */
+    .ex-meta { padding: 8px 14px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .prio-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .prio-badge::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .pb-red    { background: var(--red-light); color: var(--red); }
+    .pb-yellow { background: var(--yellow-bg); color: var(--yellow-tx); border: 1px solid var(--yellow-bd); }
+    .pb-yellow::before { background: #f59e0b; }
+    .pb-green  { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+    .pb-green::before { background: #16a34a; }
+    .ex-card.pc-red    { border-left-color: var(--red); }
+    .ex-card.pc-yellow { border-left-color: #f59e0b; }
+    .ex-card.pc-green  { border-left-color: #16a34a; }
+    .tag-chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--g100); color: var(--g700); }
+    .focus-badge { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 20px; background: var(--purple-bg); color: var(--purple-tx); border: 1px solid var(--purple-bd); vertical-align: middle; }
+    .filter-bar { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 10px; margin-bottom: 14px; display: none; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .filter-lbl { font-size: 12px; font-weight: 700; color: var(--g500); margin-right: 2px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fchip { border: 1px solid var(--g300); background: #fff; color: var(--g700); font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 20px; cursor: pointer; }
+    .fchip:hover { background: var(--g50); }
+    .fchip.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .prio-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .po { border: 1px solid var(--g300); background: #fff; color: var(--g700); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 20px; cursor: pointer; }
+    .po.sel.po-none   { background: var(--g700); border-color: var(--g700); color: #fff; }
+    .po.sel.po-red    { background: var(--red); border-color: var(--red); color: #fff; }
+    .po.sel.po-yellow { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+    .po.sel.po-green  { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .inline-add { display: flex; gap: 6px; margin-top: 8px; }
+    .inline-add .form-input { flex: 1; }
+    .list-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; background: var(--g50); border-radius: 8px; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--g800); }
+    .week-item-top { flex-wrap: wrap; }
+    .week-item-focus { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .lib-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .lib-search { margin-bottom: 10px; }
+    #library-filter { margin-bottom: 12px; }
+
+    /* ── SUPERSATZ-SCHALTFLÄCHE (Trainer) ────────────────── */
+    .ex-ss { padding: 8px 14px 0; }
+    .ss-btn { border: 1px dashed var(--purple-bd); background: #fff; color: var(--purple-tx); font: inherit; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 20px; cursor: pointer; }
+    .ss-btn:hover { background: var(--purple-bg); }
+    .ss-btn.on { border-style: solid; background: var(--purple-bg); }
+  </style>
+</head>
+<body style="overscroll-behavior-x: auto;" id="artifacts-component-root-html" class="">
+
+<!-- Toast -->
+<div class="toast show" id="toast">Abgemeldet</div>
+
+<!-- Header -->
+<header class="header">
+  <div>
+    <div class="header-title" id="hd-title">Trainingsplan</div>
+    <div class="header-sub" id="hd-sub">Athletiktraining</div>
+  </div>
+  <div class="header-right">
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="de" onclick="setLang('de')">DE</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+    <span class="badge badge-trainer" id="badge-trainer" style="display: none;">✏️ <span data-i18n="badgeTrainer">Trainer</span></span>
+    <span class="badge badge-notes" id="badge-notes" style="display:none">📝 <span data-i18n="badgeNotes">Notizen</span></span>
+    <button class="btn btn-ghost btn-sm" id="btn-logout" style="display: none;" onclick="logout()" data-i18n="logout">Abmelden</button>
+    <button class="btn btn-outline btn-sm" id="btn-login" onclick="showPinModal()" data-i18n="login" style="">Anmelden</button>
+  </div>
+</header>
+
+<!-- Content -->
+<div class="content">
+
+  <!-- Week navigation -->
+  <div class="week-nav">
+    <button class="week-arrow" id="btn-prev" onclick="changeWeek(-1)">‹</button>
+    <div class="week-label" id="week-label">Silvesterwoche (Trainingsstart) <span class="week-label-range">· 28.12.–03.01.</span></div>
+    <button class="week-arrow" id="btn-next" onclick="changeWeek(1)" disabled="">›</button>
+    <button class="btn btn-outline btn-sm" onclick="showOverviewModal()" style="gap: 4px; margin-left: 4px;">
+      📊 <span data-i18n="overview">Übersicht</span>
+    </button>
+    <button class="btn btn-outline btn-sm" data-role="trainer" onclick="showWeekModal()" style="gap: 4px; margin-left: 4px; display: none;">
+      ⚙️ <span data-i18n="weeksBtn">Wochen</span>
+    </button>
+  </div>
+
+  <!-- Day tabs -->
+  <div class="day-tabs" id="day-tabs"><button class="day-tab"><span class="day-tab-name">Mo</span><span class="day-tab-count">–</span></button><button class="day-tab active filled"><span class="day-tab-name">Di</span><span class="day-tab-count">8 Üb.</span></button><button class="day-tab"><span class="day-tab-name">Mi</span><span class="day-tab-count">–</span></button><button class="day-tab"><span class="day-tab-name">Do</span><span class="day-tab-count">–</span></button><button class="day-tab filled"><span class="day-tab-name">Fr</span><span class="day-tab-count">1 Üb.</span></button><button class="day-tab"><span class="day-tab-name">Sa</span><span class="day-tab-count">–</span></button><button class="day-tab"><span class="day-tab-name">So</span><span class="day-tab-count">–</span></button></div>
+
+  <!-- Tag-Filter (Spieleransicht) -->
+  <div class="filter-bar" id="tag-filter-bar" style="display: flex;"><span class="filter-lbl">Filter:</span><button class="fchip sel" onclick="clearFilter()">Alle</button><button class="fchip" onclick="toggleFilter('t_mxp1luocip0d')">Beine</button><button class="fchip" onclick="toggleFilter('t_mxp1m3drpmq4')">Kraft</button><button class="fchip" onclick="toggleFilter('t_mxp1njo69gpf')">Mobility</button></div>
+
+  <!-- Exercise list -->
+  <div class="exercise-list" id="ex-list"><div class="ex-card" data-id="ex_1797768484853_wi6wb" data-index="0" draggable="false">
+      <div class="ex-head">
+        
+        <div class="ex-num">A</div>
+        <div class="ex-name">Full ROM Squats</div>
+        
+        
+      </div>
+      
+      <div class="ex-meta"><span class="tag-chip">Beine</span><span class="tag-chip">Kraft</span><span class="tag-chip">Mobility</span></div>
+      <div class="ex-pills"><div class="pill pill-sets"><span class="pill-lbl">📋 Sätze</span><span class="pill-val">2</span></div><div class="pill pill-reps"><span class="pill-lbl">🔁 Wdh.</span><span class="pill-val">8-10</span></div><div class="pill pill-pause"><span class="pill-lbl">⏱️ Pause</span><span class="pill-val">60-90 Sec</span></div><div class="pill pill-intensity"><span class="pill-lbl">🎯 Intensität</span><span class="pill-val">RiR &gt;5</span></div></div>
+      
+      
+      <div class="ex-bottom"></div></div><div class="ex-card" data-id="ex_1797768484853_ff1eo" data-index="1" draggable="false">
+      <div class="ex-head">
+        
+        <div class="ex-num">B</div>
+        <div class="ex-name">Full ROM Calf Raise</div>
+        
+        
+      </div>
+      
+      <div class="ex-meta"><span class="tag-chip">Mobility</span><span class="tag-chip">Kraft</span><span class="tag-chip">Beine</span></div>
+      <div class="ex-pills"><div class="pill pill-sets"><span class="pill-lbl">📋 Sätze</span><span class="pill-val">2</span></div><div class="pill pill-reps"><span class="pill-lbl">🔁 Wdh.</span><span class="pill-val">10-12</span></div><div class="pill pill-pause"><span class="pill-lbl">⏱️ Pause</span><span class="pill-val">60 Sec</span></div><div class="pill pill-intensity"><span class="pill-lbl">🎯 Intensität</span><span class="pill-val">RiR &gt;5</span></div></div>
+      <div class="ex-video"><a href="https://www.youtube.com/watch?v=c5Kv6-fnTj8" target="_blank" rel="noopener" class="video-btn"><span class="video-btn-icon">▶</span> Video ansehen</a></div>
+      
+        <div class="ex-notes">
+          <div class="notes-lbl">📝 Notiz</div>
+          <div class="notes-text">Let your heels move deeper than the stepper.</div>
+        </div>
+      <div class="ex-bottom"></div></div><div class="ex-card" data-id="ex_1797768484853_6p6ed" data-index="2" draggable="false">
+      <div class="ex-head">
+        
+        <div class="ex-num">C</div>
+        <div class="ex-name">Curtsy Lunge</div>
+        
+        
+      </div>
+      
+      <div class="ex-meta"><span class="tag-chip">Mobility</span></div>
+      <div class="ex-pills"><div class="pill pill-sets"><span class="pill-lbl">📋 Sätze</span><span class="pill-val">2</span></div><div class="pill pill-reps"><span class="pill-lbl">🔁 Wdh.</span><span class="pill-val">6/Bein</span></div></div>
+      <div class="ex-video"><a href="https://www.youtube.com/watch?v=3ocxCN0WDgc" target="_blank" rel="noopener" class="video-btn"><span class="video-btn-icon">▶</span> Video ansehen</a></div>
+      
+      <div class="ex-bottom"></div></div><div class="ex-card" data-id="ex_1797768484853_mqxaz" data-index="3" draggable="false">
+      <div class="ex-head">
+        
+        <div class="ex-num">D</div>
+        <div class="ex-name">Romanian Deadlift</div>
+        
+        
+      </div>
+      
+      <div class="ex-meta"><span class="tag-chip">Kraft</span></div>
+      <div class="ex-pills"><div class="pill pill-sets"><span class="pill-lbl">📋 Sätze</span><span class="pill-val">3</span></div><div class="pill pill-reps"><span class="pill-lbl">🔁 Wdh.</span><span class="pill-val">6-8</span></div><div class="pill pill-pause"><span class="pill-lbl">⏱️ Pause</span><span class="pill-val">120 Sec</span></div><div class="pill pill-intensity"><span class="pill-lbl">🎯 Intensität</span><span class="pill-val">RiR &gt;3</span></div></div>
+      <div class="ex-video"><a href="https://www.instagram.com/p/DK2NWbqN3Wh/" target="_blank" rel="noopener" class="video-btn"><span class="video-btn-icon">▶</span> Video ansehen</a></div>
+      
+      <div class="ex-bottom"></div></div></div>
+
+  <!-- Add exercise (trainer only) -->
+  <div id="wrap-add" style="display: none; margin-top: 0px;">
+    <button class="add-btn" onclick="showExModal(null)">＋ <span data-i18n="addExercise">Übung hinzufügen</span></button>
+  </div>
+
+</div>
+
+<!-- Save banner -->
+<div class="save-banner" id="save-banner">
+  <span data-i18n="unsavedChanges">Ungespeicherte Änderungen</span>
+  <button class="btn btn-primary btn-sm" onclick="exportFile()">💾 <span data-i18n="saveExportShort">Speichern &amp; Exportieren</span></button>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- PIN Modal -->
+<div class="overlay" id="modal-pin" style="display: none;" onclick="overlayClose('modal-pin',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="loginTitle">Anmelden</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-pin')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--g500);margin-bottom:14px;" data-i18n="pinHint">Gib deinen PIN ein, um Änderungen vorzunehmen.</p>
+      <div class="form-group">
+        <input type="password" class="form-input pin-input" id="pin-input" placeholder="••••" maxlength="12" onkeydown="if(event.key==='Enter')checkPin()">
+      </div>
+      <div class="pin-error" id="pin-error" style="display: none;" data-i18n="pinError">Falscher PIN. Bitte erneut versuchen.</div>
+      <div class="form-actions" style="border:none;padding:0;margin-top:14px;">
+        <button class="btn btn-outline" onclick="hide('modal-pin')" data-i18n="cancel">Abbrechen</button>
+        <button class="btn btn-primary" onclick="checkPin()" data-i18n="login">Anmelden</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Modal (Trainer) -->
+<div class="overlay" id="modal-ex" style="display: none;" onclick="overlayClose('modal-ex',event)">
+  <div class="modal modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="ex-modal-title">Übung hinzufügen</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-ex')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="ex-edit-id" value="">
+
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="showLibraryModal()">📚 <span data-i18n="fromLibraryShort">Aus Bibliothek wählen</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="saveCurrentToLibrary()">💾 <span data-i18n="saveAsTemplateShort">Als Vorlage speichern</span></button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="exName">Name der Übung *</label>
+        <input type="text" class="form-input" id="ex-name" placeholder="z.B. Kniebeuge" data-i18n-ph="exNamePh">
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" data-i18n="exSets">Sätze</label>
+          <input type="text" class="form-input" id="ex-sets" placeholder="z.B. 4" data-i18n-ph="exSetsPh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="exReps">Wiederholungen</label>
+          <input type="text" class="form-input" id="ex-reps" placeholder="z.B. 8 oder 6–8" data-i18n-ph="exRepsPh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="exPause">Pause</label>
+          <input type="text" class="form-input" id="ex-pause" placeholder="z.B. 90 Sek." data-i18n-ph="exPausePh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="exTempo">Tempo</label>
+          <input type="text" class="form-input" id="ex-tempo" placeholder="z.B. 3-1-1" data-i18n-ph="exTempoPh">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="exIntensity">Intensität</label>
+        <input type="text" class="form-input" id="ex-intensity" placeholder="z.B. 75 % oder RPE 7" data-i18n-ph="exIntensityPh">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="prioLabel">Priorität</label>
+        <div class="prio-picker" id="ex-prio"><button type="button" class="po po-none sel" onclick="setExPrio('')">Keine Angabe</button><button type="button" class="po po-red" onclick="setExPrio('red')">Pflicht</button><button type="button" class="po po-yellow" onclick="setExPrio('yellow')">Wichtig</button><button type="button" class="po po-green" onclick="setExPrio('green')">Optional</button></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="tagsLabel">Tags</label>
+        <div class="chip-wrap" id="ex-tags"><button type="button" class="fchip" onclick="toggleExTag('t_mxp1ke9tegzz')">Power</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1kh97ogdc')">Sprung</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1krxxn02t')">Rumpf</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1l0829wjj')">Push</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1luocip0d')">Beine</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1m3drpmq4')">Kraft</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1mbjaaydf')">Pull</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1njo69gpf')">Mobility</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1p2gdobjh')">Sprint</button><button type="button" class="fchip" onclick="toggleExTag('t_mxp1qj2s01g4')">Schulter</button><button type="button" class="fchip" onclick="toggleExTag('t_mxvsz7yma3a8')">Conditioning</button></div>
+        <div class="inline-add">
+          <input type="text" class="form-input" id="ex-tag-new" maxlength="30" placeholder="Neuer Tag …" data-i18n-ph="tagNew" onkeydown="if(event.key==='Enter'){event.preventDefault();addExTag();}">
+          <button type="button" class="btn btn-outline btn-sm" onclick="addExTag()">＋</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="exVideo">Video-Link</label>
+        <input type="url" class="form-input" id="ex-video" placeholder="https://youtube.com/...">
+        <p class="form-hint" data-i18n="exVideoHint">YouTube oder beliebiger Video-Link</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="exNotes">Notizen</label>
+        <textarea class="form-textarea" id="ex-notes" placeholder="Anmerkungen zur Übung …" data-i18n-ph="exNotesPh"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <div class="form-actions-left">
+          <button class="btn btn-danger btn-sm" id="btn-delete-ex" onclick="deleteExercise()" style="display: none;">🗑 <span data-i18n="deleteShort">Löschen</span></button>
+        </div>
+        <button class="btn btn-outline" onclick="hide('modal-ex')" data-i18n="cancel">Abbrechen</button>
+        <button class="btn btn-primary" onclick="saveExercise()" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Week Manager Modal -->
+<div class="overlay" id="modal-weeks" style="display: none;" onclick="overlayClose('modal-weeks',event)">
+  <div class="modal modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="settingsTitle">Einstellungen</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-weeks')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <p class="form-label" style="margin-bottom:8px;" data-i18n="weeksLabel">Wochen</p>
+      <div id="week-list"><div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Weihnachtswoche (Pause)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(0, -1)" title="Nach oben" disabled="">▲</button>
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(0, 1)" title="Nach unten">▼</button>
+          <button class="btn btn-outline btn-sm" onclick="duplicateWeek(0)" title="Woche duplizieren">⧉ Duplizieren</button>
+          <button class="btn btn-outline btn-sm" onclick="renameWeek(0)">Umbenennen</button>
+          <button class="btn btn-danger btn-sm" onclick="removeWeek(0)">✕</button>
+        </div>
+      </div>
+      <div class="week-item-date">
+        <label for="week-date-0">Start (Mo):</label>
+        <input type="date" class="form-input" id="week-date-0" value="2026-12-21" onchange="setWeekDate(0, this.value)">
+      </div>
+      <div class="week-item-focus">
+        <span class="filter-lbl">Schwerpunkt:</span><button type="button" class="fchip" onclick="setWeekFocus(0, 'f_power')">Power</button><button type="button" class="fchip" onclick="setWeekFocus(0, 'f_kraft')">Kraft</button>
+      </div></div><div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Silvesterwoche (Trainingsstart)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(1, -1)" title="Nach oben">▲</button>
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(1, 1)" title="Nach unten" disabled="">▼</button>
+          <button class="btn btn-outline btn-sm" onclick="duplicateWeek(1)" title="Woche duplizieren">⧉ Duplizieren</button>
+          <button class="btn btn-outline btn-sm" onclick="renameWeek(1)">Umbenennen</button>
+          <button class="btn btn-danger btn-sm" onclick="removeWeek(1)">✕</button>
+        </div>
+      </div>
+      <div class="week-item-date">
+        <label for="week-date-1">Start (Mo):</label>
+        <input type="date" class="form-input" id="week-date-1" value="2026-12-28" onchange="setWeekDate(1, this.value)">
+      </div>
+      <div class="week-item-focus">
+        <span class="filter-lbl">Schwerpunkt:</span><button type="button" class="fchip" onclick="setWeekFocus(1, 'f_power')">Power</button><button type="button" class="fchip" onclick="setWeekFocus(1, 'f_kraft')">Kraft</button>
+      </div></div></div>
+      <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-bottom:18px;" onclick="addWeek()">
+        ＋ <span data-i18n="newWeekShort">Neue Woche</span>
+      </button>
+
+      <div id="manage-lists" style="margin-bottom:18px;">
+    <p class="form-label" style="margin-bottom:8px;">Tags</p>
+    
+    <div class="list-row"><span>Power</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1ke9tegzz')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1ke9tegzz')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Sprung</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1kh97ogdc')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1kh97ogdc')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Rumpf</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1krxxn02t')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1krxxn02t')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Push</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1l0829wjj')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1l0829wjj')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Beine</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1luocip0d')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1luocip0d')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Kraft</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1m3drpmq4')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1m3drpmq4')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Pull</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1mbjaaydf')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1mbjaaydf')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Mobility</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1njo69gpf')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1njo69gpf')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Sprint</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1p2gdobjh')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1p2gdobjh')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Schulter</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxp1qj2s01g4')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxp1qj2s01g4')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Conditioning</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('tag', 't_mxvsz7yma3a8')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('tag', 't_mxvsz7yma3a8')">✕</button>
+      </span></div>
+    <div class="inline-add">
+      <input type="text" class="form-input" id="mg-tag-new" maxlength="30" placeholder="Neuer Tag …" onkeydown="if(event.key==='Enter'){event.preventDefault();addManaged('tag');}">
+      <button type="button" class="btn btn-outline btn-sm" onclick="addManaged('tag')">＋</button>
+    </div>
+    <p class="form-label" style="margin-bottom:8px;margin-top:16px;">Schwerpunkte</p>
+    
+    <div class="list-row"><span>Power</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('focus', 'f_power')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('focus', 'f_power')">✕</button>
+      </span></div>
+    <div class="list-row"><span>Kraft</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('focus', 'f_kraft')">Umbenennen</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('focus', 'f_kraft')">✕</button>
+      </span></div>
+    <div class="inline-add">
+      <input type="text" class="form-input" id="mg-focus-new" maxlength="30" placeholder="Neuer Schwerpunkt …" onkeydown="if(event.key==='Enter'){event.preventDefault();addManaged('focus');}">
+      <button type="button" class="btn btn-outline btn-sm" onclick="addManaged('focus')">＋</button>
+    </div></div>
+
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div class="form-group">
+          <label class="form-label" data-i18n="planName">Planname</label>
+          <input type="text" class="form-input" id="cfg-name" placeholder="z.B. Saisonvorbereitung 2025" data-i18n-ph="planNamePh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="planSub">Untertitel</label>
+          <input type="text" class="form-input" id="cfg-sub" placeholder="z.B. Volleyballmannschaft" data-i18n-ph="planSubPh">
+        </div>
+      </div>
+
+      <p class="form-label" style="margin-bottom:8px;"><span data-i18n="pinChangeLabel">PINs ändern</span> <span style="font-weight:400;text-transform:none;font-size:12px;color:var(--g400)" data-i18n="pinChangeHint">(leer lassen = unverändert)</span></p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label" data-i18n="trainerPin">Trainer-PIN</label>
+          <input type="password" class="form-input" id="cfg-pin-trainer" placeholder="Neuer PIN" data-i18n-ph="newPinPh">
+        </div>
+        <div class="form-group">
+          <label class="form-label" data-i18n="notesPin">Notizen-PIN</label>
+          <input type="password" class="form-input" id="cfg-pin-notes" placeholder="Neuer PIN" data-i18n-ph="newPinPh">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="hide('modal-weeks')" data-i18n="cancel">Abbrechen</button>
+        <button class="btn btn-primary" onclick="saveSettings()" data-i18n="apply">Übernehmen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overview Modal -->
+<div class="overlay" id="modal-overview" style="display: none;" onclick="overlayClose('modal-overview',event)">
+  <div class="modal modal-lg" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="overviewTitle">4-Wochen-Übersicht</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-overview')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--g500);margin-bottom:12px;" data-i18n="tapToJump">Tippe auf eine Woche oder einen Tag, um direkt dorthin zu springen.</p>
+      <div id="overview-body"><div style="overflow-x:auto"><table class="overview-table"><thead><tr><th style="text-align:left">Woche</th><th>Mo</th><th>Di</th><th>Mi</th><th>Do</th><th>Fr</th><th>Sa</th><th>So</th></tr></thead><tbody><tr class="">
+      <td class="overview-week-label" onclick="jumpFromOverview(0)">Weihnachtswoche (Pause)<div class="overview-week-sub">21.12.–27.12.</div></td><td class="overview-cell empty" onclick="jumpFromOverview(0, 'Mo')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(0, 'Di')">4</td><td class="overview-cell has-ex" onclick="jumpFromOverview(0, 'Mi')">5</td><td class="overview-cell empty" onclick="jumpFromOverview(0, 'Do')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(0, 'Fr')">5</td><td class="overview-cell empty" onclick="jumpFromOverview(0, 'Sa')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(0, 'So')">6</td></tr><tr class="">
+      <td class="overview-week-label" onclick="jumpFromOverview(1)">Silvesterwoche (Trainingsstart)<div class="overview-week-sub">28.12.–03.01.</div></td><td class="overview-cell empty" onclick="jumpFromOverview(1, 'Mo')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(1, 'Di')">4</td><td class="overview-cell has-ex" onclick="jumpFromOverview(1, 'Mi')">5</td><td class="overview-cell empty" onclick="jumpFromOverview(1, 'Do')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(1, 'Fr')">5</td><td class="overview-cell empty" onclick="jumpFromOverview(1, 'Sa')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(1, 'So')">6</td></tr><tr class="">
+      <td class="overview-week-label" onclick="jumpFromOverview(2)">Woche 3<span class="focus-badge">Kraft</span><div class="overview-week-sub">04.01.–10.01.</div></td><td class="overview-cell empty" onclick="jumpFromOverview(2, 'Mo')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(2, 'Di')">8</td><td class="overview-cell empty" onclick="jumpFromOverview(2, 'Mi')">–</td><td class="overview-cell empty" onclick="jumpFromOverview(2, 'Do')">–</td><td class="overview-cell has-ex" onclick="jumpFromOverview(2, 'Fr')">1</td><td class="overview-cell empty" onclick="jumpFromOverview(2, 'Sa')">–</td><td class="overview-cell empty" onclick="jumpFromOverview(2, 'So')">–</td></tr></tbody></table></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Library Modal -->
+<div class="overlay" id="modal-library" style="display: none;" onclick="overlayClose('modal-library',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="libraryTitle">Übungs-Bibliothek</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-library')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="form-input lib-search" id="lib-search" placeholder="Übung suchen …" data-i18n-ph="libSearchPh" oninput="onLibSearch(this.value)">
+      <div class="chip-wrap" id="library-filter"><button class="fchip" onclick="toggleLibFilter(null)">Alle</button><button class="fchip" onclick="toggleLibFilter('t_mxp1ke9tegzz')">Power</button><button class="fchip sel" onclick="toggleLibFilter('t_mxp1kh97ogdc')">Sprung</button><button class="fchip" onclick="toggleLibFilter('t_mxp1krxxn02t')">Rumpf</button><button class="fchip" onclick="toggleLibFilter('t_mxp1l0829wjj')">Push</button><button class="fchip" onclick="toggleLibFilter('t_mxp1luocip0d')">Beine</button><button class="fchip" onclick="toggleLibFilter('t_mxp1m3drpmq4')">Kraft</button><button class="fchip" onclick="toggleLibFilter('t_mxp1mbjaaydf')">Pull</button><button class="fchip" onclick="toggleLibFilter('t_mxp1njo69gpf')">Mobility</button><button class="fchip" onclick="toggleLibFilter('t_mxp1p2gdobjh')">Sprint</button><button class="fchip" onclick="toggleLibFilter('t_mxp1qj2s01g4')">Schulter</button><button class="fchip" onclick="toggleLibFilter('t_mxvsz7yma3a8')">Conditioning</button></div>
+      <div id="library-list">
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Band Assisted CMJ</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1792330697596')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1792330697596')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1792330697596')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Power</span><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Band Resisted CMJ</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1795958770686')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1795958770686')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1795958770686')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Power</span><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">DB Single Leg Squat Jump</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1790530365773')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1790530365773')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1790530365773')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Deep Lateral Bounds</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1796900000005')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1796900000005')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1796900000005')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Deep Reflexive Squat Jumps</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1788096606695')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1788096606695')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1788096606695')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Deep Tier Split Stance Jumps</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1788096636145')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1788096636145')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1788096636145')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Dumbbell Split Squat Jumps</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1789303269175')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1789303269175')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1789303269175')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Seated Box Jumps</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1794145076990')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1794145076990')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1794145076990')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">SL Seated Box Jumps</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1795343651751')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1795343651751')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1795343651751')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div>
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">Trap Bar Jump</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('lib_1790530468221')" title="Tags zuordnen">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('lib_1790530468221')">Verwenden</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('lib_1790530468221')">✕</button>
+        </div>
+      </div>
+      <div class="lib-tags"><span class="tag-chip">Sprung</span></div>
+    </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Library Tags Modal -->
+<div class="overlay" id="modal-libtags" style="display: none; z-index: 600;" onclick="overlayClose('modal-libtags',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="libtags-title">Tags: Romanian Deadlift</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-libtags')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="chip-wrap" id="libtags-picker"><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1ke9tegzz')">Power</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1kh97ogdc')">Sprung</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1krxxn02t')">Rumpf</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1l0829wjj')">Push</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1luocip0d')">Beine</button><button type="button" class="fchip sel" onclick="toggleLibTag('t_mxp1m3drpmq4')">Kraft</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1mbjaaydf')">Pull</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1njo69gpf')">Mobility</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1p2gdobjh')">Sprint</button><button type="button" class="fchip" onclick="toggleLibTag('t_mxp1qj2s01g4')">Schulter</button></div>
+      <div class="inline-add">
+        <input type="text" class="form-input" id="libtags-new" maxlength="30" placeholder="Neuer Tag …" data-i18n-ph="tagNew" onkeydown="if(event.key==='Enter'){event.preventDefault();addLibTag();}">
+        <button type="button" class="btn btn-outline btn-sm" onclick="addLibTag()">＋</button>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="hide('modal-libtags')" data-i18n="done">Fertig</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Modal (ersetzt window.confirm, das der Browser bei mehreren Dialogen stummschalten kann) -->
+<!-- Rename Week Modal -->
+<div class="overlay" id="modal-rename-week" style="display: none; z-index: 600;" onclick="overlayClose('modal-rename-week',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" id="rename-title">Woche umbenennen</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-rename-week')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" class="form-input" id="rename-week-input" maxlength="60" autocomplete="off">
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="hide('modal-rename-week')" data-i18n="cancel">Abbrechen</button>
+        <button class="btn btn-primary" id="rename-week-save" data-i18n="save">Speichern</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal-confirm" style="display: none; z-index: 600;" onclick="overlayClose('modal-confirm',event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-title" data-i18n="confirmTitle">Bestätigen</div>
+      <button class="btn btn-ghost btn-icon" onclick="hide('modal-confirm')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message" style="font-size:14px;color:var(--g700);">"Woche 3" löschen?</p>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="hide('modal-confirm')" data-i18n="cancel">Abbrechen</button>
+        <button class="btn btn-danger" id="confirm-yes-btn" data-i18n="deleteShort">Löschen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ DATA ══════════════ -->
+<script id="plan-data" type="application/json">
+{
+  "planName": "Trainingsplan",
+  "planSubtitle": "Athletiktraining",
+  "trainerPin": "5678",
+  "notesPin": "1234",
+  "weeks": [
+    {
+      "id": "w1",
+      "name": "Weihnachtswoche (Pause)",
+      "startDate": "2026-12-21",
+      "days": {
+        "Mo": [],
+        "Di": [
+          {
+            "name": "Full ROM Squats",
+            "sets": "2",
+            "reps": "8-10",
+            "pause": "60-90 Sec",
+            "tempo": "",
+            "intensity": "RiR >5",
+            "videoLink": "",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1luocip0d",
+              "t_mxp1m3drpmq4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797767294768",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Full ROM Calf Raise",
+            "sets": "2",
+            "reps": "10-12",
+            "pause": "60 Sec",
+            "tempo": "",
+            "intensity": "RiR >5",
+            "videoLink": "https://www.youtube.com/watch?v=c5Kv6-fnTj8",
+            "notes": "Let your heels move deeper than the stepper.",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1m3drpmq4",
+              "t_mxp1luocip0d"
+            ],
+            "id": "ex_1797767306867",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Curtsy Lunge",
+            "sets": "2",
+            "reps": "6/Bein",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=3ocxCN0WDgc",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797767477286",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "120 Sec",
+            "tempo": "",
+            "intensity": "RiR >3",
+            "videoLink": "https://www.instagram.com/p/DK2NWbqN3Wh/",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1m3drpmq4"
+            ],
+            "id": "ex_1797767366602",
+            "groupWithPrev": false
+          }
+        ],
+        "Mi": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768158896",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768164830",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768175463",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768225865",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768180764",
+            "groupWithPrev": false
+          }
+        ],
+        "Do": [],
+        "Fr": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797767573855",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797767690708",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797767957960",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768306600",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768098179",
+            "groupWithPrev": false
+          }
+        ],
+        "Sa": [],
+        "So": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768338184",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768344350",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768352417",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768359351",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768366067",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Intervalle auf dem Rower oder Bike",
+            "sets": "8",
+            "reps": "30 Sek",
+            "pause": "30 Sek",
+            "tempo": "",
+            "intensity": "RPE 8",
+            "videoLink": "",
+            "notes": "8x30 Sek Vollgas mit 30 Sek Pause. Bedeutet in Summe also 8 Minuten intensive Intervalle.\nRower oder Bike nutzen, um Stöße zu vermeiden.\n\nRower oder Bike ist offen gelassen. Empfehlung für diejenigen, die über die Saison bisher Schulterbeschwerden hatten: Nehmt das Bike!",
+            "priority": "yellow",
+            "tags": [],
+            "id": "ex_1797768475152",
+            "groupWithPrev": false
+          }
+        ]
+      },
+      "focus": ""
+    },
+    {
+      "id": "w1797768484853",
+      "name": "Silvesterwoche (Trainingsstart)",
+      "startDate": "2026-12-28",
+      "days": {
+        "Mo": [],
+        "Di": [
+          {
+            "name": "Full ROM Squats",
+            "sets": "2",
+            "reps": "8-10",
+            "pause": "60-90 Sec",
+            "tempo": "",
+            "intensity": "RiR >5",
+            "videoLink": "",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1luocip0d",
+              "t_mxp1m3drpmq4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_wi6wb",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Full ROM Calf Raise",
+            "sets": "2",
+            "reps": "10-12",
+            "pause": "60 Sec",
+            "tempo": "",
+            "intensity": "RiR >5",
+            "videoLink": "https://www.youtube.com/watch?v=c5Kv6-fnTj8",
+            "notes": "Let your heels move deeper than the stepper.",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1m3drpmq4",
+              "t_mxp1luocip0d"
+            ],
+            "id": "ex_1797768484853_ff1eo",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Curtsy Lunge",
+            "sets": "2",
+            "reps": "6/Bein",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=3ocxCN0WDgc",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_6p6ed",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Romanian Deadlift",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "120 Sec",
+            "tempo": "",
+            "intensity": "RiR >3",
+            "videoLink": "https://www.instagram.com/p/DK2NWbqN3Wh/",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1m3drpmq4"
+            ],
+            "id": "ex_1797768484853_mqxaz",
+            "groupWithPrev": false
+          }
+        ],
+        "Mi": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_ofdia",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_h7h2m",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_dorqt",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_jsths",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_jayy2",
+            "groupWithPrev": false
+          }
+        ],
+        "Do": [],
+        "Fr": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_qaxkp",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_82eey",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_8zv6p",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_otqye",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_xldy0",
+            "groupWithPrev": false
+          }
+        ],
+        "Sa": [
+          {
+            "name": "Pogos vorwärts/rückwärts/seitlich",
+            "sets": "2/Richtung",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "",
+            "notes": "",
+            "priority": "",
+            "tags": [],
+            "id": "ex_1797769082023",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Alternating lateral Pogos",
+            "sets": "2",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "",
+            "notes": "Von links nach rechts springen",
+            "priority": "",
+            "tags": [],
+            "id": "ex_1797769128472",
+            "groupWithPrev": false
+          },
+          {
+            "name": "SL Snap down",
+            "sets": "1",
+            "reps": "5/Bein",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.google.com/search?q=sl+snap+down&oq=sl+snap+down&sourceid=chrome&source=chrome.ob&ie=UTF-8#sv=CAUSGQoIMTEzYTY4YjMSC0lBQ1RfYnIxcHZFGAAg-JqAlQVSAggB",
+            "notes": "Wie im Video, aber von den Zehenspitzen in ein Bein fallen lassen",
+            "priority": "",
+            "tags": [],
+            "id": "ex_1797769191340",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Broad Jump w/ Single Leg Landin",
+            "sets": "2",
+            "reps": "5/Bein",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "",
+            "notes": "Weitsprung nach vorne aber auf einem Bein landen",
+            "priority": "",
+            "tags": [],
+            "id": "ex_1797769242107",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Boundings",
+            "sets": "3",
+            "reps": "8/Bein",
+            "pause": "",
+            "tempo": "",
+            "intensity": "RPE 10",
+            "videoLink": "https://www.youtube.com/watch?v=b3124L0KK3Q",
+            "notes": "",
+            "priority": "",
+            "tags": [],
+            "id": "ex_1797769278209",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Intervalle",
+            "sets": "8",
+            "reps": "30 Sek",
+            "pause": "30 Sek",
+            "tempo": "",
+            "intensity": "RPE 8",
+            "videoLink": "",
+            "notes": "8x30 Sek Vollgas mit 30 Sek Pause. Bedeutet in Summe also 8 Minuten intensive Intervalle.\n\nGleiches Spiel wie letzte Woche, allerdings heute keine Intervalle auf den Ergometern, sondern Laufintervalle",
+            "priority": "red",
+            "tags": [
+              "t_mxvsz7yma3a8"
+            ],
+            "id": "ex_1797768612270",
+            "groupWithPrev": false
+          }
+        ],
+        "So": [
+          {
+            "name": "Sleeper Stretch",
+            "sets": "3",
+            "reps": "30 Sek/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_6khoz",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Schulterblatt Lift Offs",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+            "notes": "Genau auf das Hören, was im Video gesagt wird!",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_bjcjg",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Scapula Push Ups",
+            "sets": "3",
+            "reps": "10",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1qj2s01g4",
+              "t_mxp1njo69gpf"
+            ],
+            "id": "ex_1797768484853_s99wa",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Deep Squat w/ thoracic rotation",
+            "sets": "3",
+            "reps": "6-8",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+            "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_1uagq",
+            "groupWithPrev": false
+          },
+          {
+            "name": "Band assisted thoracic rotation",
+            "sets": "3",
+            "reps": "6-8/Arm",
+            "pause": "",
+            "tempo": "",
+            "intensity": "",
+            "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+            "notes": "",
+            "priority": "",
+            "tags": [
+              "t_mxp1njo69gpf",
+              "t_mxp1qj2s01g4"
+            ],
+            "id": "ex_1797768484853_sxybu",
+            "groupWithPrev": false
+          }
+        ]
+      },
+      "focus": ""
+    }
+  ],
+  "library": [
+    {
+      "id": "lib_1794145076990",
+      "name": "Seated Box Jumps",
+      "sets": "3",
+      "reps": "6",
+      "pause": "120 Sec",
+      "tempo": "X",
+      "intensity": "RPE 10",
+      "videoLink": "https://www.youtube.com/watch?v=jwY9A4HCl_Q",
+      "notes": "Jump off of any objective you have (bench, box, chiar, ...)\n\nDON'T do a countermovement movement. Feet stay on the ground while pushing off the ground",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1787289768011",
+      "name": "Langhantel-Rudern",
+      "sets": "4",
+      "reps": "8",
+      "pause": "90-120 Sek",
+      "tempo": "",
+      "intensity": "RPE 8-9",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1mbjaaydf",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1787289772945",
+      "name": "Landmine Overhead Press",
+      "sets": "3",
+      "reps": "6-8",
+      "pause": "90-120 Sek",
+      "tempo": "",
+      "intensity": "RPE 7",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1m3drpmq4",
+        "t_mxp1l0829wjj"
+      ]
+    },
+    {
+      "id": "lib_1788096606695",
+      "name": "Deep Reflexive Squat Jumps",
+      "sets": "3",
+      "reps": "6",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=UZXPHyDgGT4&t=4s",
+      "notes": "",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1788096636145",
+      "name": "Deep Tier Split Stance Jumps",
+      "sets": "2",
+      "reps": "6/Side",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=AnqYGHE3XZs&feature=youtu.be",
+      "notes": "You don't have to jump left and right.",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1788781903251",
+      "name": "Rotator Cuff",
+      "sets": "3",
+      "reps": "8-10 each side",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/DBy-H6XsDR4/",
+      "notes": "Third exercise.\nDo it with a band or at a cable tower.\nPause begins after the second arm.",
+      "tags": [
+        "t_mxp1qj2s01g4"
+      ]
+    },
+    {
+      "id": "lib_1788782062001",
+      "name": "Nordic Hamstring Curl",
+      "sets": "2",
+      "reps": "4",
+      "pause": "120 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=f-kFA7rIbuA&t=7s",
+      "notes": "When you don't have a partner, do it like the guy in the video and pinch your feet under a bar/shelf/fix point which cannot tilt.\n\nYou only need to do the eccentric part of the movement.",
+      "tags": [
+        "t_mxp1m3drpmq4",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1789298888372",
+      "name": "Squats",
+      "sets": "2",
+      "reps": "5",
+      "pause": "120 Sek",
+      "tempo": "",
+      "intensity": "RiR 2-3",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1789298982671",
+      "name": "Barbell Countermovement Jump",
+      "sets": "2",
+      "reps": "4",
+      "pause": "180 Sec",
+      "tempo": "X",
+      "intensity": "@ 20, 30kg",
+      "videoLink": "https://www.youtube.com/watch?v=-ehK39DkK-M&t=4s",
+      "notes": "20 kg (only barbell) on the first set, 30kg on the second set",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1789299031470",
+      "name": "Lying Leg Raise",
+      "sets": "2",
+      "reps": "8-10",
+      "pause": "90 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=snLzXqzOEi4&feature=youtu.be",
+      "notes": "",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1790530062429",
+      "name": "SL Overcoming Iso Squat",
+      "sets": "2",
+      "reps": "3x3 Sec",
+      "pause": "120 Sec",
+      "tempo": "",
+      "intensity": "RPE 9-10",
+      "videoLink": "https://www.instagram.com/p/DbDrpGIoQ82/",
+      "notes": "The idea is the same as in the video.\nIMPORTANT: Only do it the way it is shown in the video, if you have a rack which is embedded and moored into the ground.\nIf not: Use safety bars. Lay down the barbell on a height where your knee is in 60-90° flexion. Put on as much weight that you can not lift it up. Tip --> do it single-legged so you don't need to put on that much weight.\n\nThen you push as hard as you can for 3 seconds, then 3 seconds rest and repeat that for 3 times.\n\nAlternative: Isometric Mid Thigh Pull (IMTP)\n\nLink: https://www.youtube.com/watch?v=3BimzkoaFis\n\nDo it the same way as descriped above.",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1790530194176",
+      "name": "Romanian Deadlift",
+      "sets": "3",
+      "reps": "6",
+      "pause": "120 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/DK2NWbqN3Wh/",
+      "notes": "",
+      "tags": [
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1790530365773",
+      "name": "DB Single Leg Squat Jump",
+      "sets": "3",
+      "reps": "6/leg",
+      "pause": "120 Sec",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=nq5ZigLzO3U",
+      "notes": "You also can land on both feet.",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1790530468221",
+      "name": "Trap Bar Jump",
+      "sets": "",
+      "reps": "",
+      "pause": "",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/shorts/2ZaQesmn31E",
+      "notes": "Put maximal effort into the jump\n\nAlternative: Barbell Back Squat Jump",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1794146375868",
+      "name": "Trap Bar Power Pulls",
+      "sets": "2",
+      "reps": "5",
+      "pause": "",
+      "tempo": "X",
+      "intensity": "50kg -> 60kg",
+      "videoLink": "https://www.youtube.com/watch?v=qkWnYXraoEA",
+      "notes": "Stellt euch vor, ihr würdet springen, ohne zu springen.\n\nErster Satz mit 50kg -> Zweiter Satz mit 60kg",
+      "tags": [
+        "t_mxp1ke9tegzz"
+      ]
+    },
+    {
+      "id": "lib_1794144482654",
+      "name": "Heavy Squats",
+      "sets": "2",
+      "reps": "3",
+      "pause": "180 Sek",
+      "tempo": "",
+      "intensity": "RiR 2-3",
+      "videoLink": "",
+      "notes": "Remember: RiR = Reps in Reserve, which means you should leave 2-3 Reps in the tank. In this case you have to do 3 Reps but should use a weight you can move 4-5 Reps.\n\nIf you have problems with RiR use RPE. Here we should use a RPE of 7-8/10.",
+      "tags": [
+        "t_mxp1m3drpmq4",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1795343288620",
+      "name": "Med Ball Chest Pass to Floor",
+      "sets": "2",
+      "reps": "6",
+      "pause": "120 Sek",
+      "tempo": "X",
+      "intensity": "RPE 10",
+      "videoLink": "https://www.youtube.com/watch?v=q71j9x6fgxU&feature=youtu.be",
+      "notes": "Alternative: Plyo Push Ups\nSame parameters\n\nLink: https://www.youtube.com/watch?v=QlsBDcMK9EY",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1l0829wjj"
+      ]
+    },
+    {
+      "id": "lib_1795343651751",
+      "name": "SL Seated Box Jumps",
+      "sets": "3",
+      "reps": "6/Bein",
+      "pause": "120 Sec",
+      "tempo": "X",
+      "intensity": "RPE 10",
+      "videoLink": "https://www.youtube.com/watch?v=HG4h-Bd3nPs",
+      "notes": "Jump off of any objective you have (bench, box, chiar, ...)\n\nDON'T do a countermovement movement. Feet stay on the ground while pushing off the ground",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1794924394768",
+      "name": "Pin Squats",
+      "sets": "2",
+      "reps": "5",
+      "pause": "180 Sek",
+      "tempo": "X",
+      "intensity": "RiR 2-3",
+      "videoLink": "https://www.youtube.com/watch?v=ot1rrHWETsc",
+      "notes": "Ablage so einstellen, dass ca. 60 Grad Kniebeugung erreicht wird.",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1795957326670",
+      "name": "Lying Med Ball Overhead Throws",
+      "sets": "2",
+      "reps": "5",
+      "pause": "120 Sek",
+      "tempo": "X",
+      "intensity": "RPE 10",
+      "videoLink": "https://www.youtube.com/shorts/hyC1fsv-WHE",
+      "notes": "If you can't do them due to not enough space or no wall to throw on:\n\nPlyo Push Ups\nSame parameters\n\nLink: https://www.youtube.com/watch?v=QlsBDcMK9EY",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1l0829wjj"
+      ]
+    },
+    {
+      "id": "lib_1796570978643",
+      "name": "Landmine Rotations",
+      "sets": "2",
+      "reps": "8-10/ea",
+      "pause": "90 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/DLaQutttpM7/",
+      "notes": "",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1788100042697",
+      "name": "Cable Face Pulls",
+      "sets": "3",
+      "reps": "10",
+      "pause": "120 Sec",
+      "tempo": "",
+      "intensity": "RPE 8",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1mbjaaydf",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1788864378003",
+      "name": "Isometric Mid Thigh Pull (IMTP)",
+      "sets": "2",
+      "reps": "3x3 Sec",
+      "pause": "",
+      "tempo": "",
+      "intensity": "RPE 9-10",
+      "videoLink": "https://www.youtube.com/watch?v=3BimzkoaFis",
+      "notes": "Von der Idee her die Übung aus dem Video.\nAllerdings nutzen wir nicht die Pins sondern die Safety Bars und ziehen mit beiden Beinen einzeln. Stange auf die Safety Bars und so voll beladen, dass ihr sie nicht mehr bewegen könnt.",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1788864384137",
+      "name": "Power Rows",
+      "sets": "4",
+      "reps": "8",
+      "pause": "120 Sec",
+      "tempo": "0-0-X-0",
+      "intensity": "RPE 8-9",
+      "videoLink": "",
+      "notes": "0-0-X-0 bedeutet keine spezifische Zeitangabe für die Exzentrik, keine Pause unten, maximal schnell zum Bauchnabel ziehen, oben keine Pause.",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1mbjaaydf"
+      ]
+    },
+    {
+      "id": "lib_1788864387103",
+      "name": "Banded Landmine Push Press",
+      "sets": "3",
+      "reps": "5",
+      "pause": "120 Sec",
+      "tempo": "0-0-X-0",
+      "intensity": "",
+      "videoLink": "",
+      "notes": "https://www.youtube.com/watch?v=wXXU3Xp0JKA",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1l0829wjj"
+      ]
+    },
+    {
+      "id": "lib_1789302792769",
+      "name": "Barbell Back Squat Jumps",
+      "sets": "2",
+      "reps": "4",
+      "pause": "180 Sek",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=NF8iXaH8i_E",
+      "notes": "20kg -> 30kg",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1789303269175",
+      "name": "Dumbbell Split Squat Jumps",
+      "sets": "3",
+      "reps": "5/Seite",
+      "pause": "180 Sec",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=FP9CqN_RYO8",
+      "notes": "10kg extra (2x5kg bspw.)\n\nWechsel ist nicht unbedingt nötig.",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1789303300326",
+      "name": "Banded Dumbbell Bench Press",
+      "sets": "3",
+      "reps": "6",
+      "pause": "120 Sek",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=vYy2u7T6iQs",
+      "notes": "",
+      "tags": [
+        "t_mxp1l0829wjj",
+        "t_mxp1ke9tegzz"
+      ]
+    },
+    {
+      "id": "lib_1792330697596",
+      "name": "Band Assisted CMJ",
+      "sets": "3",
+      "reps": "5",
+      "pause": "120 Sek",
+      "tempo": "",
+      "intensity": "RPE 10",
+      "videoLink": "https://www.youtube.com/shorts/hga8fn61SuI",
+      "notes": "Einzelne Sprünge -> Kurze Pause zwischen den einzelnen Sprüngen",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1792330813226",
+      "name": "Landmine Power Row",
+      "sets": "3",
+      "reps": "6",
+      "pause": "120 Sek",
+      "tempo": "0-0-X-0",
+      "intensity": "RiR 2-3",
+      "videoLink": "https://www.instagram.com/p/DTadYoqCouq/",
+      "notes": "Übung 2 im Video",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1mbjaaydf"
+      ]
+    },
+    {
+      "id": "lib_1794146268353",
+      "name": "Bench Press",
+      "sets": "4",
+      "reps": "6",
+      "pause": "",
+      "tempo": "X",
+      "intensity": "",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1m3drpmq4",
+        "t_mxp1l0829wjj"
+      ]
+    },
+    {
+      "id": "lib_1794146326602",
+      "name": "Klimmzüge",
+      "sets": "4",
+      "reps": "8",
+      "pause": "180 Sek",
+      "tempo": "",
+      "intensity": "RiR 2",
+      "videoLink": "",
+      "notes": "RiR beziehen sich darauf, dass Zusatzgewicht genommen werden soll, wenn 8 zu easy sind.\n\nWer keine 8 schafft -> All out",
+      "tags": [
+        "t_mxp1m3drpmq4",
+        "t_mxp1mbjaaydf"
+      ]
+    },
+    {
+      "id": "lib_1795468153509",
+      "name": "Banded Anti Extensions",
+      "sets": "3",
+      "reps": "6-10",
+      "pause": "90 Sek",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/Dd6yOApN4Kp/",
+      "notes": "Setzt den Fokus darauf, dass eure Wirbelsäule den Bodenkontakt hält\n\nZweite Übung mit dem dem Band",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1795468194958",
+      "name": "Lineare Sprints (Außen)",
+      "sets": "4 -> Aufteilung unten",
+      "reps": "",
+      "pause": "1 Min/10 Meter",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "",
+      "notes": "2x10m\n1x20m\n1x30m",
+      "tags": [
+        "t_mxp1p2gdobjh"
+      ]
+    },
+    {
+      "id": "lib_1795958770686",
+      "name": "Band Resisted CMJ",
+      "sets": "3",
+      "reps": "5",
+      "pause": "120 Sek",
+      "tempo": "",
+      "intensity": "RPE 10",
+      "videoLink": "",
+      "notes": "Einzelne Sprünge -> Kurze Pause zwischen den einzelnen Sprüngen\n\nZwei gleich starke Bänder um Kurzhanteln wickeln und von unten um die Schultern spannen",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1795958978952",
+      "name": "Side Plank mit Anti Rotation",
+      "sets": "2",
+      "reps": "30 Sek/Seite",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/DdolS2RtU5m/",
+      "notes": "Arbeitet diese Übung in Partnerarbeit ab",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1796900000000",
+      "name": "Full ROM Squats",
+      "sets": "2",
+      "reps": "8-10",
+      "pause": "60-90 Sec",
+      "tempo": "",
+      "intensity": "RiR >5",
+      "videoLink": "",
+      "notes": "",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4",
+        "t_mxp1njo69gpf"
+      ]
+    },
+    {
+      "id": "lib_1796900000001",
+      "name": "Full ROM Calf Raise",
+      "sets": "2",
+      "reps": "10-12",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "RiR >5",
+      "videoLink": "https://www.youtube.com/watch?v=c5Kv6-fnTj8",
+      "notes": "Let your heels move deeper than the stepper.",
+      "tags": [
+        "t_mxp1njo69gpf",
+        "t_mxp1m3drpmq4",
+        "t_mxp1luocip0d"
+      ]
+    },
+    {
+      "id": "lib_1796900000002",
+      "name": "Cable Crunch",
+      "sets": "3",
+      "reps": "10-12",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=vkCLj5Y4VIc",
+      "notes": "Alternative: Zaid-Crunch\n\nLink: https://www.youtube.com/watch?v=hqOOybBrK28\n\n3x30 Sec",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1796900000003",
+      "name": "Russian Twist",
+      "sets": "3",
+      "reps": "8-10/Seite",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=qBHZOaa8LUM&feature=youtu.be",
+      "notes": "Chest leads the movement. Weight is on front of your chest.",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1796900000005",
+      "name": "Deep Lateral Bounds",
+      "sets": "2",
+      "reps": "5/Leg",
+      "pause": "60 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=Hg-6IE5g5NU&feature=youtu.be",
+      "notes": "",
+      "tags": [
+        "t_mxp1kh97ogdc"
+      ]
+    },
+    {
+      "id": "lib_1796900000006",
+      "name": "Leg Curl",
+      "sets": "3",
+      "reps": "8",
+      "pause": "120 Sec",
+      "tempo": "",
+      "intensity": "RiR 1-2",
+      "videoLink": "",
+      "notes": "Alternative: Romanian Deadlift -> same normatives, but 6 instead of 8 Reps and RiR 2-3",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1796900000007",
+      "name": "Hyperextensions",
+      "sets": "3",
+      "reps": "8",
+      "pause": "60-90 Sec",
+      "tempo": "",
+      "intensity": "RiR >5",
+      "videoLink": "https://www.youtube.com/watch?v=N67CMqbu2Ls",
+      "notes": "The guy in the video shows 2 different variations. Do the first one shown.\n\nAlternative, if no Roman Chiar is available: Jefferson Curl\nLink: https://www.instagram.com/p/DKSK8WUiato/",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1796900000008",
+      "name": "SA Dumbbell Power Row",
+      "sets": "3",
+      "reps": "6/Arm",
+      "pause": "120 Sec",
+      "tempo": "X",
+      "intensity": "RPE 9",
+      "videoLink": "https://www.youtube.com/watch?v=kSF-zO1i7X4",
+      "notes": "Do the movement explosive and with full intent",
+      "tags": [
+        "t_mxp1ke9tegzz",
+        "t_mxp1mbjaaydf"
+      ]
+    },
+    {
+      "id": "lib_1797360840488",
+      "name": "Tempo Squats",
+      "sets": "2",
+      "reps": "6-8",
+      "pause": "120 Sek",
+      "tempo": "4-0-2",
+      "intensity": "RiR 2-3",
+      "videoLink": "",
+      "notes": "4-0-2 -> 4 Sekunden Exzentrik, 0 Sekunden unten halten, 2 Sekunden Konzentrik",
+      "tags": [
+        "t_mxp1luocip0d",
+        "t_mxp1m3drpmq4"
+      ]
+    },
+    {
+      "id": "lib_1797361357884",
+      "name": "Zaid Crunch",
+      "sets": "3",
+      "reps": "30 Sec",
+      "pause": "60-90 Sec",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=hqOOybBrK28",
+      "notes": "Zusatzgewicht nehmen, falls es euch zu leicht ist",
+      "tags": [
+        "t_mxp1krxxn02t"
+      ]
+    },
+    {
+      "id": "lib_1797766370592",
+      "name": "Mobi-Programm",
+      "sets": "",
+      "reps": "",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "",
+      "notes": "Video Link = Link zu Notion-Seite mit Mobi-Programm",
+      "tags": [
+        "t_mxp1njo69gpf"
+      ]
+    },
+    {
+      "id": "lib_1797767570187",
+      "name": "Sleeper Stretch",
+      "sets": "3",
+      "reps": "30 Sek/Arm",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+      "notes": "",
+      "tags": [
+        "t_mxp1njo69gpf"
+      ]
+    },
+    {
+      "id": "lib_1797767942260",
+      "name": "Scapula Push Ups",
+      "sets": "3",
+      "reps": "10",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+      "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+      "tags": [
+        "t_mxp1qj2s01g4"
+      ]
+    },
+    {
+      "id": "lib_1797767947044",
+      "name": "Scapula Push Ups",
+      "sets": "3",
+      "reps": "10",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+      "notes": "Scapula Push Ups werden auf der Seite gezeigt",
+      "tags": [
+        "t_mxp1qj2s01g4",
+        "t_mxp1njo69gpf"
+      ]
+    },
+    {
+      "id": "lib_1797768141029",
+      "name": "Sleeper Stretch",
+      "sets": "3",
+      "reps": "30 Sek/Arm",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/watch?v=FODQxJh5PeI",
+      "notes": "",
+      "tags": [
+        "t_mxp1njo69gpf",
+        "t_mxp1qj2s01g4"
+      ]
+    },
+    {
+      "id": "lib_1797768145230",
+      "name": "Schulterblatt Lift Offs",
+      "sets": "3",
+      "reps": "6-8",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.instagram.com/p/De-TDSPofi2/",
+      "notes": "Genau auf das Hören, was im Video gesagt wird!",
+      "tags": [
+        "t_mxp1qj2s01g4",
+        "t_mxp1njo69gpf"
+      ]
+    },
+    {
+      "id": "lib_1797768277382",
+      "name": "Band assisted thoracic rotation",
+      "sets": "3",
+      "reps": "6-8/Arm",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://www.youtube.com/shorts/pTwZ_gVTLSA",
+      "notes": "",
+      "tags": [
+        "t_mxp1njo69gpf",
+        "t_mxp1qj2s01g4"
+      ]
+    },
+    {
+      "id": "lib_1797768296432",
+      "name": "Deep Squat w/ thoracic rotation",
+      "sets": "3",
+      "reps": "6-8",
+      "pause": "",
+      "tempo": "",
+      "intensity": "",
+      "videoLink": "https://app.notion.com/p/Upper-Body-Mobility-Routine-2debaa38afa98178a489fd317029ba94?source=copy_link",
+      "notes": "Deep Squat w/ thoracic rotation werden auf der Seite gezeigt",
+      "tags": [
+        "t_mxp1njo69gpf",
+        "t_mxp1qj2s01g4"
+      ]
+    },
+    {
+      "id": "lib_1797768552765",
+      "name": "Intervalle auf dem Rower oder Bike",
+      "sets": "8",
+      "reps": "30 Sek",
+      "pause": "30 Sek",
+      "tempo": "",
+      "intensity": "RPE 8",
+      "videoLink": "",
+      "notes": "8x30 Sek Vollgas mit 30 Sek Pause. Bedeutet in Summe also 8 Minuten intensive Intervalle.\nRower oder Bike nutzen, um Stöße zu vermeiden.\n\nRower oder Bike ist offen gelassen. Empfehlung für diejenigen, die über die Saison bisher Schulterbeschwerden hatten: Nehmt das Bike!",
+      "tags": [
+        "t_mxvsz7yma3a8"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "id": "t_mxp1ke9tegzz",
+      "name": "Power"
+    },
+    {
+      "id": "t_mxp1kh97ogdc",
+      "name": "Sprung"
+    },
+    {
+      "id": "t_mxp1krxxn02t",
+      "name": "Rumpf"
+    },
+    {
+      "id": "t_mxp1l0829wjj",
+      "name": "Push"
+    },
+    {
+      "id": "t_mxp1luocip0d",
+      "name": "Beine"
+    },
+    {
+      "id": "t_mxp1m3drpmq4",
+      "name": "Kraft"
+    },
+    {
+      "id": "t_mxp1mbjaaydf",
+      "name": "Pull"
+    },
+    {
+      "id": "t_mxp1njo69gpf",
+      "name": "Mobility"
+    },
+    {
+      "id": "t_mxp1p2gdobjh",
+      "name": "Sprint"
+    },
+    {
+      "id": "t_mxp1qj2s01g4",
+      "name": "Schulter"
+    },
+    {
+      "id": "t_mxvsz7yma3a8",
+      "name": "Conditioning"
+    }
+  ],
+  "focuses": [
+    {
+      "id": "f_power",
+      "name": "Power"
+    },
+    {
+      "id": "f_kraft",
+      "name": "Kraft"
+    }
+  ]
+}
+</script>
+
+<!-- ══════════════ APP ══════════════ -->
+<script>
+/* ── State ─────────────────────────────────────────────── */
+let plan        = JSON.parse(document.getElementById('plan-data').textContent);
+if (!plan.library) plan.library = [];
+/* Migration: neue Felder sind optional, fehlende Felder gelten als leer */
+if (!Array.isArray(plan.tags)) plan.tags = [];
+if (!Array.isArray(plan.focuses)) plan.focuses = [{ id: 'f_power', name: 'Power' }, { id: 'f_kraft', name: 'Kraft' }];
+plan.weeks.forEach(w => { if (w.focus === undefined) w.focus = ''; });
+let activeFilter = [];   // Tag-Filter der Spieleransicht (nur Sitzung)
+let exTagSel     = [];   // Tag-Auswahl im Übungsdialog
+let exPrio       = '';   // Priorität im Übungsdialog
+let libTagFilter = [];   // Tag-Filter der Bibliothek
+let libSearch    = '';   // Suchtext der Bibliothek
+let libTagEditId = null; // Bibliothekseintrag im Tag-Dialog
+let weekIdx     = 0;
+let activeDay   = 'Mo';
+let mode        = 'view';   // 'view' | 'trainer' | 'notes'
+let dirty       = false;
+
+const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+const DAY_LONG = { Mo:'Montag', Di:'Dienstag', Mi:'Mittwoch', Do:'Donnerstag',
+                   Fr:'Freitag', Sa:'Samstag', So:'Sonntag' };
+
+/* ── i18n ──────────────────────────────────────────────── */
+let lang = 'de';
+
+const I18N = {
+  de: {
+    badgeTrainer: 'Trainer', badgeNotes: 'Notizen',
+    logout: 'Abmelden', login: 'Anmelden',
+    loggedOut: 'Abgemeldet',
+    loggedInTrainer: '✓ Als Trainer angemeldet',
+    loggedInNotes: '✓ Als Notizen-Editor angemeldet',
+
+    overview: 'Übersicht', overviewTitle: '4-Wochen-Übersicht',
+    weeksBtn: 'Wochen', weekDefaultName: 'Woche', copySuffix: ' (Kopie)',
+    weekTableHeader: 'Woche',
+    tapToJump: 'Tippe auf eine Woche oder einen Tag, um direkt dorthin zu springen.',
+
+    dayMo:'Mo', dayDi:'Di', dayMi:'Mi', dayDo:'Do', dayFr:'Fr', daySa:'Sa', daySo:'So',
+    dayLongMo:'Montag', dayLongDi:'Dienstag', dayLongMi:'Mittwoch', dayLongDo:'Donnerstag',
+    dayLongFr:'Freitag', dayLongSa:'Samstag', dayLongSo:'Sonntag',
+    exAbbrev: 'Üb.',
+
+    noTraining: 'Kein Training',
+    noTrainingFor: 'Für {day} ist kein Training geplant.',
+    addExercise: 'Übung hinzufügen',
+    unsavedChanges: 'Ungespeicherte Änderungen',
+    saveExportShort: 'Speichern & Exportieren',
+    watchVideo: 'Video ansehen',
+    noteLabel: 'Notiz',
+    addNotePlaceholder: 'Notiz hinzufügen …',
+    editTitle: 'Bearbeiten', moveTitle: 'Verschieben', copyExerciseTitle: 'Übung kopieren',
+    supersetLabel: 'Supersatz',
+    groupToggleTitle: 'Mit vorheriger Übung gruppieren/trennen (Supersatz)',
+
+    pillSets: 'Sätze', pillReps: 'Wdh.', pillPause: 'Pause', pillTempo: 'Tempo', pillIntensity: 'Intensität',
+
+    exModalTitleEdit: 'Übung bearbeiten', exModalTitleAdd: 'Übung hinzufügen',
+    fromLibraryShort: 'Aus Bibliothek wählen', saveAsTemplateShort: 'Als Vorlage speichern',
+    exName: 'Name der Übung *', exNamePh: 'z.B. Kniebeuge',
+    exSets: 'Sätze', exSetsPh: 'z.B. 4',
+    exReps: 'Wiederholungen', exRepsPh: 'z.B. 8 oder 6–8',
+    exPause: 'Pause', exPausePh: 'z.B. 90 Sek.',
+    exTempo: 'Tempo', exTempoPh: 'z.B. 3-1-1',
+    exIntensity: 'Intensität', exIntensityPh: 'z.B. 75 % oder RPE 7',
+    exVideo: 'Video-Link', exVideoHint: 'YouTube oder beliebiger Video-Link',
+    exNotes: 'Notizen', exNotesPh: 'Anmerkungen zur Übung …',
+    deleteShort: 'Löschen', cancel: 'Abbrechen', save: 'Speichern',
+    exSaved: '✓ Übung gespeichert', exDeleted: 'Übung gelöscht', exCopied: 'Übung kopiert',
+    confirmDeleteEx: 'Übung wirklich löschen?',
+
+    settingsTitle: 'Einstellungen', weeksLabel: 'Wochen', newWeekShort: 'Neue Woche',
+    duplicate: 'Duplizieren', duplicateTitle: 'Woche duplizieren',
+    rename: 'Umbenennen', renamePrompt: 'Neuer Name:',
+    startLabel: 'Start ({day}):',
+    planName: 'Planname', planNamePh: 'z.B. Saisonvorbereitung 2025',
+    planSub: 'Untertitel', planSubPh: 'z.B. Volleyballmannschaft',
+    pinChangeLabel: 'PINs ändern', pinChangeHint: '(leer lassen = unverändert)',
+    trainerPin: 'Trainer-PIN', notesPin: 'Notizen-PIN', newPinPh: 'Neuer PIN',
+    apply: 'Übernehmen', settingsSaved: '✓ Einstellungen gespeichert',
+    confirmDeleteWeek: '"{name}" löschen?', weekDuplicated: '✓ Woche dupliziert',
+
+    libraryTitle: 'Übungs-Bibliothek',
+    libraryEmpty: 'Noch keine Vorlagen gespeichert. Öffne eine Übung und speichere sie über „Als Vorlage speichern".',
+    use: 'Verwenden',
+    templateApplied: '✓ Vorlage übernommen – bitte speichern',
+    templateSaved: '✓ Als Vorlage gespeichert',
+    confirmDeleteTemplate: 'Vorlage wirklich löschen?',
+
+    confirmTitle: 'Bestätigen',
+    loginTitle: 'Anmelden', pinHint: 'Gib deinen PIN ein, um Änderungen vorzunehmen.',
+    pinError: 'Falscher PIN. Bitte erneut versuchen.',
+
+    fileSaved: '✓ Datei gespeichert & heruntergeladen',
+
+    prioLabel: 'Priorität', prioNone: 'Keine Angabe',
+    prioRed: 'Pflicht', prioYellow: 'Wichtig', prioGreen: 'Optional',
+    tagsLabel: 'Tags', tagNew: 'Neuer Tag …', tagsNoneYet: 'Noch keine Tags angelegt.',
+    tagExists: 'Dieser Name existiert bereits', tagAdded: '✓ Tag angelegt',
+    filterLabel: 'Filter', filterAll: 'Alle',
+    libSearchPh: 'Übung suchen …', libNoMatch: 'Keine Treffer.', libTagsTitle: 'Tags', libTagsBtn: 'Tags zuordnen', done: 'Fertig',
+    focusLabel: 'Schwerpunkt', focusNew: 'Neuer Schwerpunkt …', focusNoneDefined: 'Keine Schwerpunkte angelegt.',
+    tagsManage: 'Tags', focusManage: 'Schwerpunkte',
+    renameWeekTitle: 'Woche umbenennen', renameTag: 'Tag umbenennen', renameFocus: 'Schwerpunkt umbenennen',
+    confirmDeleteTag: 'Tag "{name}" löschen? Er wird bei allen Übungen und Vorlagen entfernt.',
+    confirmDeleteFocus: 'Schwerpunkt "{name}" löschen? Er wird bei allen Wochen entfernt.',
+    moveUp: 'Nach oben', moveDown: 'Nach unten',
+    ssGroup: 'Supersatz mit vorheriger Übung', ssUngroup: 'Supersatz lösen',
+    weekMoved: '✓ Woche verschoben – Startdaten neu berechnet (Montag)',
+  },
+  en: {
+    badgeTrainer: 'Trainer', badgeNotes: 'Notes',
+    logout: 'Log out', login: 'Log in',
+    loggedOut: 'Logged out',
+    loggedInTrainer: '✓ Logged in as trainer',
+    loggedInNotes: '✓ Logged in as notes editor',
+
+    overview: 'Overview', overviewTitle: '4-Week Overview',
+    weeksBtn: 'Weeks', weekDefaultName: 'Week', copySuffix: ' (Copy)',
+    weekTableHeader: 'Week',
+    tapToJump: 'Tap a week or day to jump straight there.',
+
+    dayMo:'Mon', dayDi:'Tue', dayMi:'Wed', dayDo:'Thu', dayFr:'Fri', daySa:'Sat', daySo:'Sun',
+    dayLongMo:'Monday', dayLongDi:'Tuesday', dayLongMi:'Wednesday', dayLongDo:'Thursday',
+    dayLongFr:'Friday', dayLongSa:'Saturday', dayLongSo:'Sunday',
+    exAbbrev: 'ex.',
+
+    noTraining: 'No training',
+    noTrainingFor: 'No training planned for {day}.',
+    addExercise: 'Add exercise',
+    unsavedChanges: 'Unsaved changes',
+    saveExportShort: 'Save & Export',
+    watchVideo: 'Watch video',
+    noteLabel: 'Note',
+    addNotePlaceholder: 'Add a note …',
+    editTitle: 'Edit', moveTitle: 'Move', copyExerciseTitle: 'Copy exercise',
+    supersetLabel: 'Superset',
+    groupToggleTitle: 'Group/ungroup with previous exercise (superset)',
+
+    pillSets: 'Sets', pillReps: 'Reps', pillPause: 'Rest', pillTempo: 'Tempo', pillIntensity: 'Intensity',
+
+    exModalTitleEdit: 'Edit exercise', exModalTitleAdd: 'Add exercise',
+    fromLibraryShort: 'Choose from library', saveAsTemplateShort: 'Save as template',
+    exName: 'Exercise name *', exNamePh: 'e.g. Squat',
+    exSets: 'Sets', exSetsPh: 'e.g. 4',
+    exReps: 'Reps', exRepsPh: 'e.g. 8 or 6–8',
+    exPause: 'Rest', exPausePh: 'e.g. 90 sec',
+    exTempo: 'Tempo', exTempoPh: 'e.g. 3-1-1',
+    exIntensity: 'Intensity', exIntensityPh: 'e.g. 75% or RPE 7',
+    exVideo: 'Video link', exVideoHint: 'YouTube or any video link',
+    exNotes: 'Notes', exNotesPh: 'Notes about this exercise …',
+    deleteShort: 'Delete', cancel: 'Cancel', save: 'Save',
+    exSaved: '✓ Exercise saved', exDeleted: 'Exercise deleted', exCopied: 'Exercise copied',
+    confirmDeleteEx: 'Really delete this exercise?',
+
+    settingsTitle: 'Settings', weeksLabel: 'Weeks', newWeekShort: 'New week',
+    duplicate: 'Duplicate', duplicateTitle: 'Duplicate week',
+    rename: 'Rename', renamePrompt: 'New name:',
+    startLabel: 'Start ({day}):',
+    planName: 'Plan name', planNamePh: 'e.g. Preseason 2025',
+    planSub: 'Subtitle', planSubPh: 'e.g. Volleyball team',
+    pinChangeLabel: 'Change PINs', pinChangeHint: '(leave blank = unchanged)',
+    trainerPin: 'Trainer PIN', notesPin: 'Notes PIN', newPinPh: 'New PIN',
+    apply: 'Apply', settingsSaved: '✓ Settings saved',
+    confirmDeleteWeek: 'Delete "{name}"?', weekDuplicated: '✓ Week duplicated',
+
+    libraryTitle: 'Exercise Library',
+    libraryEmpty: 'No templates saved yet. Open an exercise and save it via “Save as template”.',
+    use: 'Use',
+    templateApplied: '✓ Template applied – please save',
+    templateSaved: '✓ Saved as template',
+    confirmDeleteTemplate: 'Really delete this template?',
+
+    confirmTitle: 'Confirm',
+    loginTitle: 'Log in', pinHint: 'Enter your PIN to make changes.',
+    pinError: 'Incorrect PIN. Please try again.',
+
+    fileSaved: '✓ File saved & downloaded',
+
+    prioLabel: 'Priority', prioNone: 'Not set',
+    prioRed: 'Must do', prioYellow: 'Important', prioGreen: 'Optional',
+    tagsLabel: 'Tags', tagNew: 'New tag …', tagsNoneYet: 'No tags created yet.',
+    tagExists: 'This name already exists', tagAdded: '✓ Tag created',
+    filterLabel: 'Filter', filterAll: 'All',
+    libSearchPh: 'Search exercise …', libNoMatch: 'No matches.', libTagsTitle: 'Tags', libTagsBtn: 'Assign tags', done: 'Done',
+    focusLabel: 'Focus', focusNew: 'New focus …', focusNoneDefined: 'No focus areas created.',
+    tagsManage: 'Tags', focusManage: 'Focus areas',
+    renameWeekTitle: 'Rename week', renameTag: 'Rename tag', renameFocus: 'Rename focus',
+    confirmDeleteTag: 'Delete tag "{name}"? It will be removed from all exercises and templates.',
+    confirmDeleteFocus: 'Delete focus "{name}"? It will be removed from all weeks.',
+    moveUp: 'Move up', moveDown: 'Move down',
+    ssGroup: 'Superset with previous exercise', ssUngroup: 'Ungroup superset',
+    weekMoved: '✓ Week moved – start dates recalculated (Monday)',
+  },
+};
+
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key]
+        : (I18N.de[key] !== undefined ? I18N.de[key] : key);
+  if (vars) Object.keys(vars).forEach(k => { s = s.replace('{' + k + '}', vars[k]); });
+  return s;
+}
+
+function dayLabel(d)     { return t('day' + d); }
+function dayLongLabel(d) { return t('dayLong' + d); }
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+  applyTranslations();
+}
+
+function applyTranslations() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  renderWeekNav();
+  renderDayTabs();
+  renderExercises();
+  buildWeekList();
+  buildOverviewGrid();
+  renderLibraryList();
+}
+
+/* ── Boot ──────────────────────────────────────────────── */
+function boot() {
+  const current = findCurrentWeekIndex();
+  if (current !== -1) weekIdx = current;
+  updateHeader();
+  applyTranslations();
+  window.addEventListener('beforeunload', (e) => {
+    if (dirty) { e.preventDefault(); e.returnValue = ''; }
+  });
+}
+
+/* ── Header ────────────────────────────────────────────── */
+function updateHeader() {
+  document.getElementById('hd-title').textContent = plan.planName;
+  document.getElementById('hd-sub').textContent   = plan.planSubtitle;
+}
+
+/* ── Mode ──────────────────────────────────────────────── */
+function applyMode() {
+  const isTrainer = mode === 'trainer';
+  const isNotes   = mode === 'notes';
+
+  // Body-Klasse setzen für CSS-Selektoren
+  document.body.classList.toggle('mode-trainer', isTrainer);
+  document.body.classList.toggle('mode-notes',   isNotes);
+
+  // Badges
+  document.getElementById('badge-trainer').style.display = isTrainer ? '' : 'none';
+  document.getElementById('badge-notes').style.display   = isNotes   ? '' : 'none';
+
+  // Login/Logout
+  document.getElementById('btn-login').style.display  = mode === 'view' ? '' : 'none';
+  document.getElementById('btn-logout').style.display = mode !== 'view' ? '' : 'none';
+
+  // Trainer-only elements (CSS data-role approach als Backup)
+  document.querySelectorAll('[data-role="trainer"]').forEach(el => {
+    el.style.display = isTrainer ? (el.classList.contains('block') ? 'block' : 'flex') : 'none';
+  });
+  document.querySelectorAll('[data-role="notes"]').forEach(el => {
+    el.style.display = isNotes ? (el.classList.contains('block') ? 'block' : 'flex') : 'none';
+  });
+
+  // "Übung hinzufügen"-Button explizit steuern
+  document.getElementById('wrap-add').style.display = isTrainer ? 'block' : 'none';
+
+  renderExercises();
+}
+
+function logout() {
+  mode = 'view';
+  applyMode();
+  toast(t('loggedOut'));
+}
+
+/* ── PIN ───────────────────────────────────────────────── */
+function showPinModal() {
+  document.getElementById('pin-input').value = '';
+  document.getElementById('pin-error').style.display = 'none';
+  show('modal-pin');
+  setTimeout(() => document.getElementById('pin-input').focus(), 80);
+}
+
+function checkPin() {
+  const val = document.getElementById('pin-input').value;
+  if (val === plan.trainerPin) {
+    hide('modal-pin');
+    mode = 'trainer';
+    applyMode();
+    toast(t('loggedInTrainer'));
+  } else if (val === plan.notesPin) {
+    hide('modal-pin');
+    mode = 'notes';
+    applyMode();
+    toast(t('loggedInNotes'));
+  } else {
+    document.getElementById('pin-error').style.display = 'block';
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-input').focus();
+  }
+}
+
+/* ── Week navigation ───────────────────────────────────── */
+function renderWeekNav() {
+  const w = plan.weeks[weekIdx];
+  const range = formatWeekRange(w.startDate);
+  document.getElementById('week-label').innerHTML =
+    esc(w.name) + (range ? ` <span class="week-label-range">· ${range}</span>` : '') + focusBadge(w);
+  document.getElementById('btn-prev').disabled = weekIdx === 0;
+  document.getElementById('btn-next').disabled = weekIdx === plan.weeks.length - 1;
+}
+
+/* ── Date helpers ──────────────────────────────────────── */
+/* Datumsfunktionen in lokaler Zeit (toISOString() rechnet nach UTC und verschiebt in Deutschland um einen Tag) */
+function toISODate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function addDays(str, n) {
+  const d = new Date(str + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return toISODate(d);
+}
+function mondayOf(str) {
+  const d = new Date(str + 'T00:00:00');
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return toISODate(d);
+}
+function nextWeekDate(prevDateStr) {
+  if (!prevDateStr) return '';
+  return addDays(prevDateStr, 7);
+}
+
+function formatWeekRange(startDate) {
+  if (!startDate) return '';
+  const s = new Date(startDate + 'T00:00:00');
+  const e = new Date(s); e.setDate(e.getDate() + 6);
+  const fmt = (d) => d.toLocaleDateString(lang === 'en' ? 'en-GB' : 'de-DE', { day: '2-digit', month: '2-digit' });
+  return `${fmt(s)}–${fmt(e)}`;
+}
+
+function isDateInWeek(dateStr, startDate) {
+  if (!startDate) return false;
+  const d = new Date(dateStr + 'T00:00:00');
+  const s = new Date(startDate + 'T00:00:00');
+  const e = new Date(s); e.setDate(e.getDate() + 6);
+  return d >= s && d <= e;
+}
+
+function findCurrentWeekIndex() {
+  const todayStr = toISODate(new Date());
+  return plan.weeks.findIndex(w => isDateInWeek(todayStr, w.startDate));
+}
+
+function changeWeek(dir) {
+  const n = weekIdx + dir;
+  if (n >= 0 && n < plan.weeks.length) {
+    weekIdx = n;
+    renderWeekNav();
+    renderDayTabs();
+    renderExercises();
+  }
+}
+
+/* ── Overview ──────────────────────────────────────────── */
+function showOverviewModal() {
+  buildOverviewGrid();
+  show('modal-overview');
+}
+
+function buildOverviewGrid() {
+  const wrap = document.getElementById('overview-body');
+  const todayStr = toISODate(new Date());
+  let html = '<div style="overflow-x:auto"><table class="overview-table"><thead><tr><th style="text-align:left">' + t('weekTableHeader') + '</th>'
+    + DAYS.map(d => `<th>${dayLabel(d)}</th>`).join('') + '</tr></thead><tbody>';
+  plan.weeks.forEach((w, wi) => {
+    const isCurrent = isDateInWeek(todayStr, w.startDate);
+    const range = w.startDate ? `<div class="overview-week-sub">${formatWeekRange(w.startDate)}</div>` : '';
+    html += `<tr class="${isCurrent ? 'overview-row-current' : ''}">
+      <td class="overview-week-label" onclick="jumpFromOverview(${wi})">${esc(w.name)}${focusBadge(w)}${range}</td>`;
+    DAYS.forEach(d => {
+      const count = (w.days[d] || []).length;
+      html += `<td class="overview-cell ${count ? 'has-ex' : 'empty'}" onclick="jumpFromOverview(${wi}, '${d}')">${count || '–'}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function jumpFromOverview(wi, day) {
+  weekIdx = wi;
+  if (day) activeDay = day;
+  hide('modal-overview');
+  renderWeekNav();
+  renderDayTabs();
+  renderExercises();
+}
+
+/* ── Day tabs ──────────────────────────────────────────── */
+function renderDayTabs() {
+  const days  = plan.weeks[weekIdx].days;
+  const wrap  = document.getElementById('day-tabs');
+  wrap.innerHTML = '';
+  DAYS.forEach(d => {
+    const count = (days[d] || []).length;
+    const btn = document.createElement('button');
+    btn.className = 'day-tab' + (d === activeDay ? ' active' : '') + (count > 0 ? ' filled' : '');
+    btn.innerHTML = `<span class="day-tab-name">${dayLabel(d)}</span><span class="day-tab-count">${count ? count + ' ' + t('exAbbrev') : '–'}</span>`;
+    let tapped = false;
+    btn.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      tapped = true;
+      activeDay = d;
+      renderDayTabs();
+      renderExercises();
+    });
+    btn.addEventListener('click', () => {
+      if (tapped) { tapped = false; return; }
+      activeDay = d;
+      renderDayTabs();
+      renderExercises();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+/* ── Exercises ─────────────────────────────────────────── */
+/* ── Reihenfolge-Labels (A, B, C … statt 1, 2, 3) ────────
+   Buchstabe wird aus der Position + groupWithPrev-Flag berechnet,
+   nie fest gespeichert – dadurch passt er sich beim Löschen/
+   Verschieben automatisch an. Gleicher Buchstabe = Supersatz. */
+function letterFromIndex(idx) {
+  let n = idx + 1, s = '';
+  while (n > 0) {
+    n--;
+    s = String.fromCharCode(65 + (n % 26)) + s;
+    n = Math.floor(n / 26);
+  }
+  return s;
+}
+
+function computeOrderLabels(exercises) {
+  const labels = [];
+  let idx = -1;
+  exercises.forEach((ex, i) => {
+    if (i === 0) {
+      ex.groupWithPrev = false;
+      idx++;
+    } else if (!ex.groupWithPrev) {
+      idx++;
+    }
+    labels.push(letterFromIndex(idx));
+  });
+  return labels;
+}
+
+function toggleGroupOrder(id) {
+  const arr = plan.weeks[weekIdx].days[activeDay];
+  const idx = arr.findIndex(x => x.id === id);
+  if (idx <= 0) return;
+  arr[idx].groupWithPrev = !arr[idx].groupWithPrev;
+  markDirty();
+  renderExercises();
+}
+
+function renderExercises() {
+  const exercises = plan.weeks[weekIdx].days[activeDay] || [];
+  const wrap = document.getElementById('ex-list');
+  wrap.innerHTML = '';
+
+  const eff = renderFilterBar(exercises);
+
+  if (exercises.length === 0) {
+    if (mode !== 'trainer') {
+      wrap.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">🏃</div>
+          <div class="empty-title">${t('noTraining')}</div>
+          <div class="empty-sub">${t('noTrainingFor', { day: dayLongLabel(activeDay) })}</div>
+        </div>`;
+    }
+    return;
+  }
+
+  const orderLabels = computeOrderLabels(exercises);
+
+  /* Tag-Filter: Supersätze bleiben immer vollständig zusammen. Eine Gruppe ist sichtbar,
+     sobald mindestens eine ihrer Übungen einen gewählten Tag trägt. */
+  const visible = exercises.map(() => true);
+  if (eff.length) {
+    let start = 0;
+    for (let i = 0; i <= exercises.length; i++) {
+      if (i === exercises.length || (i > 0 && !exercises[i].groupWithPrev)) {
+        const match = exercises.slice(start, i).some(e => (e.tags || []).some(id => eff.includes(id)));
+        for (let k = start; k < i; k++) visible[k] = match;
+        start = i;
+      }
+    }
+  }
+
+  exercises.forEach((ex, i) => {
+    if (!visible[i]) return;
+    const card = document.createElement('div');
+    const prio = PRIO_KEY[ex.priority] ? ex.priority : '';
+    card.className = 'ex-card' + (prio ? ' pc-' + prio : '');
+
+    /* Pills */
+    let pills = '';
+    if (ex.sets)      pills += pill('sets',      ex.sets);
+    if (ex.reps)      pills += pill('reps',      ex.reps);
+    if (ex.pause)     pills += pill('pause',     ex.pause);
+    if (ex.tempo)     pills += pill('tempo',     ex.tempo);
+    if (ex.intensity) pills += pill('intensity', ex.intensity);
+
+    /* Priorität + Tags */
+    const metaItems = prioBadge(prio) + tagChipsHTML(ex.tags);
+    const metaHTML = metaItems ? `<div class="ex-meta">${metaItems}</div>` : '';
+
+    /* Edit button */
+    const editBtn = mode === 'trainer'
+      ? `<button class="btn btn-ghost btn-icon ex-edit-btn" onclick="showExModal('${ex.id}')" title="${t('editTitle')}">✏️</button>`
+      : '';
+
+    /* Drag handle + Kopieren (nur Trainer) */
+    const dragHandle = mode === 'trainer'
+      ? `<span class="ex-drag-handle" title="${t('moveTitle')}">⠿</span>`
+      : '';
+    const copyBtn = mode === 'trainer'
+      ? `<button class="btn btn-ghost btn-icon" onclick="copyExercise('${ex.id}')" title="${t('copyExerciseTitle')}">📋</button>`
+      : '';
+
+    /* Notes section */
+    let notesHTML = '';
+    if (mode === 'notes') {
+      notesHTML = `
+        <div class="ex-notes">
+          <div class="notes-lbl">📝 ${t('noteLabel')}</div>
+          <textarea class="notes-textarea"
+                    placeholder="${t('addNotePlaceholder')}"
+                    onchange="updateNote('${ex.id}', this.value)">${esc(ex.notes || '')}</textarea>
+        </div>`;
+    } else if (ex.notes) {
+      notesHTML = `
+        <div class="ex-notes">
+          <div class="notes-lbl">📝 ${t('noteLabel')}</div>
+          <div class="notes-text">${esc(ex.notes)}</div>
+        </div>`;
+    }
+
+    card.dataset.id = ex.id;
+    card.dataset.index = i;
+    card.draggable = (mode === 'trainer');
+
+    const isGrouped = i > 0 && !!ex.groupWithPrev;
+    const numClickable = mode === 'trainer' && i > 0;
+    const numClasses = ['ex-num', numClickable ? 'clickable' : '', isGrouped ? 'grouped' : ''].filter(Boolean).join(' ');
+    const numTag = numClickable
+      ? `<button type="button" class="${numClasses}" onclick="toggleGroupOrder('${ex.id}')" title="${t('groupToggleTitle')}">${orderLabels[i]}</button>`
+      : `<div class="${numClasses}">${orderLabels[i]}</div>`;
+
+    if (isGrouped) {
+      const link = document.createElement('div');
+      link.className = 'ex-superset-link';
+      link.textContent = '🔗 ' + t('supersetLabel');
+      wrap.appendChild(link);
+    }
+
+    /* Sichtbare Supersatz-Schaltfläche (Trainer, ab der zweiten Übung); der Buchstabe bleibt zusätzlich klickbar */
+    const ssBtn = numClickable
+      ? `<div class="ex-ss"><button type="button" class="ss-btn${isGrouped ? ' on' : ''}" onclick="toggleGroupOrder('${ex.id}')">🔗 ${isGrouped ? t('ssUngroup') : t('ssGroup')}</button></div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="ex-head">
+        ${dragHandle}
+        ${numTag}
+        <div class="ex-name">${esc(ex.name)}</div>
+        ${copyBtn}
+        ${editBtn}
+      </div>
+      ${ssBtn}
+      ${metaHTML}
+      ${pills ? `<div class="ex-pills">${pills}</div>` : ''}
+      ${ex.videoLink ? `<div class="ex-video"><a href="${esc(ex.videoLink)}" target="_blank" rel="noopener" class="video-btn"><span class="video-btn-icon">▶</span> ${t('watchVideo')}</a></div>` : ''}
+      ${notesHTML}
+      <div class="ex-bottom"></div>`;
+
+    /* Drag & Drop Events */
+    if (mode === 'trainer') {
+      card.addEventListener('dragstart', (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', ex.id);
+        card.classList.add('dragging');
+      });
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+        document.querySelectorAll('.ex-card').forEach(c => c.classList.remove('drag-over'));
+      });
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        document.querySelectorAll('.ex-card').forEach(c => c.classList.remove('drag-over'));
+        card.classList.add('drag-over');
+      });
+      card.addEventListener('dragleave', () => {
+        card.classList.remove('drag-over');
+      });
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        card.classList.remove('drag-over');
+        const draggedId = e.dataTransfer.getData('text/plain');
+        const arr = plan.weeks[weekIdx].days[activeDay];
+        const fromIdx = arr.findIndex(x => x.id === draggedId);
+        const toIdx   = arr.findIndex(x => x.id === ex.id);
+        if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return;
+        const [moved] = arr.splice(fromIdx, 1);
+        moved.groupWithPrev = false;
+        arr.splice(toIdx, 0, moved);
+        markDirty();
+        renderExercises();
+      });
+    }
+
+    wrap.appendChild(card);
+  });
+}
+
+const PILL_CFG = {
+  sets:      { icon: '📋', cls: 'pill-sets',      labelKey: 'pillSets' },
+  reps:      { icon: '🔁', cls: 'pill-reps',      labelKey: 'pillReps' },
+  pause:     { icon: '⏱️', cls: 'pill-pause',     labelKey: 'pillPause' },
+  tempo:     { icon: '⚡', cls: 'pill-tempo',     labelKey: 'pillTempo' },
+  intensity: { icon: '🎯', cls: 'pill-intensity', labelKey: 'pillIntensity' },
+};
+
+function pill(key, value) {
+  const cfg = PILL_CFG[key] || { icon: '', cls: '', labelKey: '' };
+  return `<div class="pill ${cfg.cls}"><span class="pill-lbl">${cfg.icon} ${t(cfg.labelKey)}</span><span class="pill-val">${esc(value)}</span></div>`;
+}
+
+function updateNote(id, val) {
+  const ex = findEx(id);
+  if (ex) { ex.notes = val; markDirty(); }
+}
+
+/* ── Exercise Modal ────────────────────────────────────── */
+function showExModal(id) {
+  const isEdit = !!id;
+  document.getElementById('ex-modal-title').textContent = isEdit ? t('exModalTitleEdit') : t('exModalTitleAdd');
+  document.getElementById('btn-delete-ex').style.display = (isEdit && mode === 'trainer') ? 'inline-flex' : 'none';
+  document.getElementById('ex-edit-id').value = id || '';
+
+  const fields = ['name','sets','reps','pause','tempo','intensity','video','notes'];
+  if (isEdit) {
+    const ex = findEx(id);
+    document.getElementById('ex-name').value      = ex.name      || '';
+    document.getElementById('ex-sets').value      = ex.sets      || '';
+    document.getElementById('ex-reps').value      = ex.reps      || '';
+    document.getElementById('ex-pause').value     = ex.pause     || '';
+    document.getElementById('ex-tempo').value     = ex.tempo     || '';
+    document.getElementById('ex-intensity').value = ex.intensity || '';
+    document.getElementById('ex-video').value     = ex.videoLink || '';
+    document.getElementById('ex-notes').value     = ex.notes     || '';
+    exPrio   = PRIO_KEY[ex.priority] ? ex.priority : '';
+    exTagSel = (ex.tags || []).filter(tid => tagById(tid));
+  } else {
+    fields.forEach(f => { document.getElementById('ex-' + f).value = ''; });
+    exPrio   = '';
+    exTagSel = [];
+  }
+  document.getElementById('ex-tag-new').value = '';
+  renderPrioPicker();
+  renderExTagPicker();
+
+  document.getElementById('ex-name').classList.remove('error');
+  show('modal-ex');
+  setTimeout(() => document.getElementById('ex-name').focus(), 80);
+}
+
+function saveExercise() {
+  const name = document.getElementById('ex-name').value.trim();
+  if (!name) {
+    document.getElementById('ex-name').classList.add('error');
+    document.getElementById('ex-name').focus();
+    return;
+  }
+  document.getElementById('ex-name').classList.remove('error');
+
+  const id = document.getElementById('ex-edit-id').value;
+  const data = {
+    name:      name,
+    sets:      document.getElementById('ex-sets').value.trim(),
+    reps:      document.getElementById('ex-reps').value.trim(),
+    pause:     document.getElementById('ex-pause').value.trim(),
+    tempo:     document.getElementById('ex-tempo').value.trim(),
+    intensity: document.getElementById('ex-intensity').value.trim(),
+    videoLink: document.getElementById('ex-video').value.trim(),
+    notes:     document.getElementById('ex-notes').value.trim(),
+    priority:  exPrio,
+    tags:      exTagSel.slice(),
+  };
+
+  if (id) {
+    const ex = findEx(id);
+    if (ex) Object.assign(ex, data);
+  } else {
+    data.id = 'ex_' + Date.now();
+    data.groupWithPrev = false;
+    plan.weeks[weekIdx].days[activeDay].push(data);
+  }
+
+  hide('modal-ex');
+  markDirty();
+  renderDayTabs();
+  renderExercises();
+  toast(t('exSaved'));
+}
+
+function deleteExercise() {
+  const id = document.getElementById('ex-edit-id').value;
+  if (!id) return;
+  confirmAction(t('confirmDeleteEx'), () => {
+    const arr = plan.weeks[weekIdx].days[activeDay];
+    plan.weeks[weekIdx].days[activeDay] = arr.filter(e => e.id !== id);
+    hide('modal-ex');
+    markDirty();
+    renderDayTabs();
+    renderExercises();
+    toast(t('exDeleted'));
+  });
+}
+
+function copyExercise(id) {
+  const arr = plan.weeks[weekIdx].days[activeDay];
+  const src = arr.find(x => x.id === id);
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = 'ex-' + Date.now();
+  copy.name = src.name + t('copySuffix');
+  copy.groupWithPrev = false;
+  const idx = arr.findIndex(x => x.id === id);
+  arr.splice(idx + 1, 0, copy);
+  markDirty();
+  renderDayTabs();
+  renderExercises();
+  toast(t('exCopied'));
+}
+
+/* ── Week Manager ──────────────────────────────────────── */
+function showWeekModal() {
+  document.getElementById('cfg-name').value        = plan.planName;
+  document.getElementById('cfg-sub').value         = plan.planSubtitle;
+  document.getElementById('cfg-pin-trainer').value = '';
+  document.getElementById('cfg-pin-notes').value   = '';
+  buildWeekList();
+  show('modal-weeks');
+}
+
+function buildWeekList() {
+  const wrap = document.getElementById('week-list');
+  wrap.innerHTML = '';
+  plan.weeks.forEach((w, i) => {
+    const row = document.createElement('div');
+    row.className = 'week-item';
+    const focusChips = plan.focuses.length
+      ? plan.focuses.map(f => `<button type="button" class="fchip${w.focus === f.id ? ' sel' : ''}" onclick="setWeekFocus(${i}, '${f.id}')">${esc(f.name)}</button>`).join('')
+      : `<span class="form-hint" style="margin:0">${t('focusNoneDefined')}</span>`;
+    row.innerHTML = `
+      <div class="week-item-top">
+        <span class="week-item-name">${esc(w.name)}</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(${i}, -1)" title="${t('moveUp')}" ${i === 0 ? 'disabled' : ''}>▲</button>
+          <button class="btn btn-outline btn-sm" onclick="moveWeek(${i}, 1)" title="${t('moveDown')}" ${i === plan.weeks.length - 1 ? 'disabled' : ''}>▼</button>
+          <button class="btn btn-outline btn-sm" onclick="duplicateWeek(${i})" title="${t('duplicateTitle')}">⧉ ${t('duplicate')}</button>
+          <button class="btn btn-outline btn-sm" onclick="renameWeek(${i})">${t('rename')}</button>
+          ${plan.weeks.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeWeek(${i})">✕</button>` : ''}
+        </div>
+      </div>
+      <div class="week-item-date">
+        <label for="week-date-${i}">${t('startLabel', { day: dayLabel('Mo') })}</label>
+        <input type="date" class="form-input" id="week-date-${i}" value="${w.startDate || ''}" onchange="setWeekDate(${i}, this.value)">
+      </div>
+      <div class="week-item-focus">
+        <span class="filter-lbl">${t('focusLabel')}:</span>${focusChips}
+      </div>`;
+    wrap.appendChild(row);
+  });
+  renderManageLists();
+}
+
+function setWeekDate(i, val) {
+  plan.weeks[i].startDate = val;
+  markDirty();
+}
+
+function duplicateWeek(i) {
+  const src = plan.weeks[i];
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = 'w' + Date.now();
+  copy.name = src.name + t('copySuffix');
+  copy.startDate = nextWeekDate(src.startDate);
+  DAYS.forEach(d => {
+    (copy.days[d] || []).forEach(ex => {
+      ex.id = 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    });
+  });
+  plan.weeks.splice(i + 1, 0, copy);
+  markDirty();
+  buildWeekList();
+  toast(t('weekDuplicated'));
+}
+
+function addWeek() {
+  const n = plan.weeks.length + 1;
+  const last = plan.weeks[plan.weeks.length - 1];
+  plan.weeks.push({
+    id: 'w' + Date.now(),
+    name: t('weekDefaultName') + ' ' + n,
+    startDate: nextWeekDate(last && last.startDate),
+    focus: '',
+    days: { Mo:[], Di:[], Mi:[], Do:[], Fr:[], Sa:[], So:[] }
+  });
+  markDirty();
+  buildWeekList();
+}
+
+function removeWeek(i) {
+  if (plan.weeks.length <= 1) return;
+  confirmAction(t('confirmDeleteWeek', { name: plan.weeks[i].name }), () => {
+    plan.weeks.splice(i, 1);
+    if (weekIdx >= plan.weeks.length) weekIdx = plan.weeks.length - 1;
+    markDirty();
+    buildWeekList();
+  });
+}
+
+/* Allgemeiner Umbenennen-Dialog (kein prompt()). onSave(name) kann false zurückgeben, um den Dialog offen zu lassen. */
+function openRename(title, current, onSave) {
+  document.getElementById('rename-title').textContent = title;
+  const input = document.getElementById('rename-week-input');
+  input.value = current;
+  const oldBtn = document.getElementById('rename-week-save');
+  const freshBtn = oldBtn.cloneNode(true);
+  oldBtn.replaceWith(freshBtn);
+  const apply = () => {
+    const name = input.value.trim();
+    if (!name) return;
+    if (onSave(name) === false) return;
+    hide('modal-rename-week');
+  };
+  freshBtn.addEventListener('click', apply);
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
+  show('modal-rename-week');
+  setTimeout(() => { input.focus(); input.select(); }, 50);
+}
+
+function renameWeek(i) {
+  openRename(t('renameWeekTitle'), plan.weeks[i].name, name => {
+    plan.weeks[i].name = name;
+    markDirty();
+    buildWeekList();
+    renderWeekNav();
+    buildOverviewGrid();
+  });
+}
+
+function saveSettings() {
+  const name = document.getElementById('cfg-name').value.trim();
+  const sub  = document.getElementById('cfg-sub').value.trim();
+  const tp   = document.getElementById('cfg-pin-trainer').value;
+  const np   = document.getElementById('cfg-pin-notes').value;
+
+  if (name) plan.planName     = name;
+  if (sub)  plan.planSubtitle = sub;
+  if (tp)   plan.trainerPin   = tp;
+  if (np)   plan.notesPin     = np;
+
+  hide('modal-weeks');
+  markDirty();
+  updateHeader();
+  renderWeekNav();
+  toast(t('settingsSaved'));
+}
+
+/* ── Library ───────────────────────────────────────────── */
+function showLibraryModal() {
+  renderLibraryList();
+  show('modal-library');
+}
+
+function onLibSearch(val) {
+  libSearch = val;
+  renderLibraryList();
+}
+
+function toggleLibFilter(id) {
+  if (id === null) libTagFilter = [];
+  else libTagFilter = libTagFilter.includes(id) ? libTagFilter.filter(x => x !== id) : libTagFilter.concat(id);
+  renderLibraryList();
+}
+
+function renderLibraryList() {
+  const wrap = document.getElementById('library-list');
+  const fbar = document.getElementById('library-filter');
+
+  /* Filterleiste: nur Tags, die in der Bibliothek verwendet werden */
+  const usedIds = new Set();
+  plan.library.forEach(it => (it.tags || []).forEach(id => usedIds.add(id)));
+  const usable = plan.tags.filter(tg => usedIds.has(tg.id));
+  libTagFilter = libTagFilter.filter(id => usable.some(tg => tg.id === id));
+  fbar.innerHTML = usable.length
+    ? `<button class="fchip${libTagFilter.length ? '' : ' sel'}" onclick="toggleLibFilter(null)">${t('filterAll')}</button>`
+      + usable.map(tg => `<button class="fchip${libTagFilter.includes(tg.id) ? ' sel' : ''}" onclick="toggleLibFilter('${tg.id}')">${esc(tg.name)}</button>`).join('')
+    : '';
+
+  if (!plan.library.length) {
+    wrap.innerHTML = `<p style="font-size:13px;color:var(--g400);text-align:center;padding:20px 0;">${t('libraryEmpty')}</p>`;
+    return;
+  }
+
+  /* Suche + Tag-Filter (alle gewählten Tags müssen zutreffen), alphabetisch sortiert */
+  const q = libSearch.trim().toLowerCase();
+  const items = plan.library
+    .filter(it => !q || (it.name || '').toLowerCase().includes(q))
+    .filter(it => libTagFilter.every(id => (it.tags || []).includes(id)))
+    .sort((a, b) => (a.name || '').localeCompare(b.name || '', lang === 'en' ? 'en' : 'de', { sensitivity: 'base' }));
+
+  if (!items.length) {
+    wrap.innerHTML = `<p style="font-size:13px;color:var(--g400);text-align:center;padding:20px 0;">${t('libNoMatch')}</p>`;
+    return;
+  }
+  wrap.innerHTML = items.map(item => `
+    <div class="week-item">
+      <div class="week-item-top">
+        <span class="week-item-name">${esc(item.name)}</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="showLibTags('${item.id}')" title="${t('libTagsBtn')}">🏷</button>
+          <button class="btn btn-primary btn-sm" onclick="useLibraryItem('${item.id}')">${t('use')}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('${item.id}')">✕</button>
+        </div>
+      </div>
+      ${tagChipsHTML(item.tags) ? `<div class="lib-tags">${tagChipsHTML(item.tags)}</div>` : ''}
+    </div>`).join('');
+}
+
+function useLibraryItem(id) {
+  const item = plan.library.find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('ex-name').value      = item.name;
+  document.getElementById('ex-sets').value      = item.sets;
+  document.getElementById('ex-reps').value      = item.reps;
+  document.getElementById('ex-pause').value     = item.pause;
+  document.getElementById('ex-tempo').value     = item.tempo;
+  document.getElementById('ex-intensity').value = item.intensity;
+  document.getElementById('ex-video').value     = item.videoLink;
+  document.getElementById('ex-notes').value     = item.notes;
+  exTagSel = (item.tags || []).filter(tid => tagById(tid));   /* Priorität wird bewusst nicht übernommen */
+  renderExTagPicker();
+  hide('modal-library');
+  toast(t('templateApplied'));
+}
+
+function saveCurrentToLibrary() {
+  const name = document.getElementById('ex-name').value.trim();
+  if (!name) {
+    document.getElementById('ex-name').classList.add('error');
+    document.getElementById('ex-name').focus();
+    return;
+  }
+  plan.library.push({
+    id:        'lib_' + Date.now(),
+    name:      name,
+    sets:      document.getElementById('ex-sets').value.trim(),
+    reps:      document.getElementById('ex-reps').value.trim(),
+    pause:     document.getElementById('ex-pause').value.trim(),
+    tempo:     document.getElementById('ex-tempo').value.trim(),
+    intensity: document.getElementById('ex-intensity').value.trim(),
+    videoLink: document.getElementById('ex-video').value.trim(),
+    notes:     document.getElementById('ex-notes').value.trim(),
+    tags:      exTagSel.slice(),
+  });
+  markDirty();
+  toast(t('templateSaved'));
+}
+
+function deleteLibraryItem(id) {
+  confirmAction(t('confirmDeleteTemplate'), () => {
+    plan.library = plan.library.filter(x => x.id !== id);
+    renderLibraryList();
+    markDirty();
+  });
+}
+
+/* ── Priorität (Ampel) ────────────────────────────────── */
+const PRIO_KEY = { red: 'prioRed', yellow: 'prioYellow', green: 'prioGreen' };
+
+function prioBadge(p) {
+  return PRIO_KEY[p] ? `<span class="prio-badge pb-${p}">${t(PRIO_KEY[p])}</span>` : '';
+}
+
+function setExPrio(p) { exPrio = p; renderPrioPicker(); }
+
+function renderPrioPicker() {
+  document.getElementById('ex-prio').innerHTML = ['', 'red', 'yellow', 'green'].map(p =>
+    `<button type="button" class="po po-${p || 'none'}${exPrio === p ? ' sel' : ''}" onclick="setExPrio('${p}')">${p ? t(PRIO_KEY[p]) : t('prioNone')}</button>`
+  ).join('');
+}
+
+/* ── Tags ──────────────────────────────────────────────── */
+function newId(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function tagById(id) { return plan.tags.find(x => x.id === id); }
+
+function tagChipsHTML(ids) {
+  return (ids || []).filter(id => tagById(id)).map(id => `<span class="tag-chip">${esc(tagById(id).name)}</span>`).join('');
+}
+
+/* Legt einen Tag an; existiert der Name schon (Groß-/Kleinschreibung egal), wird der vorhandene verwendet. */
+function createTag(name) {
+  name = (name || '').trim();
+  if (!name) return null;
+  const hit = plan.tags.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if (hit) return hit.id;
+  const tg = { id: newId('t'), name: name };
+  plan.tags.push(tg);
+  markDirty();
+  return tg.id;
+}
+
+function pickerChips(selected, onclickFn) {
+  if (!plan.tags.length) return `<span class="form-hint" style="margin:0">${t('tagsNoneYet')}</span>`;
+  return plan.tags.map(tg => `<button type="button" class="fchip${selected.includes(tg.id) ? ' sel' : ''}" onclick="${onclickFn}('${tg.id}')">${esc(tg.name)}</button>`).join('');
+}
+
+function renderExTagPicker() {
+  document.getElementById('ex-tags').innerHTML = pickerChips(exTagSel, 'toggleExTag');
+}
+function toggleExTag(id) {
+  exTagSel = exTagSel.includes(id) ? exTagSel.filter(x => x !== id) : exTagSel.concat(id);
+  renderExTagPicker();
+}
+function addExTag() {
+  const input = document.getElementById('ex-tag-new');
+  const id = createTag(input.value);
+  if (!id) return;
+  if (!exTagSel.includes(id)) exTagSel.push(id);
+  input.value = '';
+  renderExTagPicker();
+}
+
+/* Tags einer Bibliotheksübung direkt zuordnen */
+function showLibTags(id) {
+  const item = plan.library.find(x => x.id === id);
+  if (!item) return;
+  libTagEditId = id;
+  document.getElementById('libtags-title').textContent = t('libTagsTitle') + ': ' + item.name;
+  document.getElementById('libtags-new').value = '';
+  renderLibTagPicker();
+  show('modal-libtags');
+}
+function renderLibTagPicker() {
+  const item = plan.library.find(x => x.id === libTagEditId);
+  document.getElementById('libtags-picker').innerHTML = pickerChips(item ? (item.tags || []) : [], 'toggleLibTag');
+}
+function toggleLibTag(tid) {
+  const item = plan.library.find(x => x.id === libTagEditId);
+  if (!item) return;
+  const cur = item.tags || [];
+  item.tags = cur.includes(tid) ? cur.filter(x => x !== tid) : cur.concat(tid);
+  markDirty();
+  renderLibTagPicker();
+  renderLibraryList();
+}
+function addLibTag() {
+  const input = document.getElementById('libtags-new');
+  const tid = createTag(input.value);
+  if (!tid) return;
+  const item = plan.library.find(x => x.id === libTagEditId);
+  if (item && !(item.tags || []).includes(tid)) item.tags = (item.tags || []).concat(tid);
+  input.value = '';
+  markDirty();
+  renderLibTagPicker();
+  renderLibraryList();
+}
+
+/* ── Tag-Filter (Spieleransicht) ───────────────────────── */
+function availableTagIds(exercises) {
+  const set = new Set();
+  exercises.forEach(e => (e.tags || []).forEach(id => { if (tagById(id)) set.add(id); }));
+  return plan.tags.filter(tg => set.has(tg.id)).map(tg => tg.id);
+}
+
+/* Gibt die für diesen Tag wirksamen Filter zurück. Gewählte Tags, die am aktuellen Tag nicht vorkommen,
+   werden ignoriert, damit nie eine leere Ansicht entsteht. Im Trainer-Modus wird nie gefiltert. */
+function renderFilterBar(exercises) {
+  const bar = document.getElementById('tag-filter-bar');
+  const avail = availableTagIds(exercises);
+  if (mode === 'trainer' || avail.length < 2) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+    return [];
+  }
+  const eff = activeFilter.filter(id => avail.includes(id));
+  bar.innerHTML = `<span class="filter-lbl">${t('filterLabel')}:</span>`
+    + `<button class="fchip${eff.length ? '' : ' sel'}" onclick="clearFilter()">${t('filterAll')}</button>`
+    + avail.map(id => `<button class="fchip${eff.includes(id) ? ' sel' : ''}" onclick="toggleFilter('${id}')">${esc(tagById(id).name)}</button>`).join('');
+  bar.style.display = 'flex';
+  return eff;
+}
+function toggleFilter(id) {
+  activeFilter = activeFilter.includes(id) ? activeFilter.filter(x => x !== id) : activeFilter.concat(id);
+  renderExercises();
+}
+function clearFilter() { activeFilter = []; renderExercises(); }
+
+/* ── Wochen-Schwerpunkt ────────────────────────────────── */
+function focusBadge(w) {
+  const f = plan.focuses.find(x => x.id === w.focus);
+  return f ? `<span class="focus-badge">${esc(f.name)}</span>` : '';
+}
+
+function setWeekFocus(i, fid) {
+  const w = plan.weeks[i];
+  w.focus = (w.focus === fid) ? '' : fid;
+  markDirty();
+  buildWeekList();
+  renderWeekNav();
+  buildOverviewGrid();
+}
+
+/* ── Tags & Schwerpunkte verwalten (Wochenmanager) ─────── */
+function renderManageLists() {
+  const el = document.getElementById('manage-lists');
+  if (!el) return;
+  const rows = (items, kind) => items.map(x => `
+    <div class="list-row"><span>${esc(x.name)}</span>
+      <span style="display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" onclick="renameManaged('${kind}', '${x.id}')">${t('rename')}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteManaged('${kind}', '${x.id}')">✕</button>
+      </span></div>`).join('');
+  const block = (kind, titleKey, items, emptyKey, phKey) => `
+    <p class="form-label" style="margin-bottom:8px;${kind === 'focus' ? 'margin-top:16px;' : ''}">${t(titleKey)}</p>
+    ${items.length ? rows(items, kind) : `<p class="form-hint" style="margin:0 0 6px;">${t(emptyKey)}</p>`}
+    <div class="inline-add">
+      <input type="text" class="form-input" id="mg-${kind}-new" maxlength="30" placeholder="${t(phKey)}" onkeydown="if(event.key==='Enter'){event.preventDefault();addManaged('${kind}');}">
+      <button type="button" class="btn btn-outline btn-sm" onclick="addManaged('${kind}')">＋</button>
+    </div>`;
+  el.innerHTML = block('tag', 'tagsManage', plan.tags, 'tagsNoneYet', 'tagNew')
+               + block('focus', 'focusManage', plan.focuses, 'focusNoneDefined', 'focusNew');
+}
+
+function addManaged(kind) {
+  const input = document.getElementById('mg-' + kind + '-new');
+  const name = input.value.trim();
+  if (!name) return;
+  if (kind === 'tag') {
+    createTag(name);
+  } else {
+    if (plan.focuses.some(x => x.name.toLowerCase() === name.toLowerCase())) { toast(t('tagExists')); return; }
+    plan.focuses.push({ id: newId('f'), name: name });
+    markDirty();
+  }
+  buildWeekList();
+}
+
+function renameManaged(kind, id) {
+  const list = kind === 'tag' ? plan.tags : plan.focuses;
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  openRename(t(kind === 'tag' ? 'renameTag' : 'renameFocus'), item.name, name => {
+    if (list.some(x => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) { toast(t('tagExists')); return false; }
+    item.name = name;
+    markDirty();
+    buildWeekList();
+    renderWeekNav();
+    buildOverviewGrid();
+    renderExercises();
+    renderLibraryList();
+  });
+}
+
+function deleteManaged(kind, id) {
+  const list = kind === 'tag' ? plan.tags : plan.focuses;
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  confirmAction(t(kind === 'tag' ? 'confirmDeleteTag' : 'confirmDeleteFocus', { name: item.name }), () => {
+    if (kind === 'tag') {
+      plan.tags = plan.tags.filter(x => x.id !== id);
+      plan.weeks.forEach(w => DAYS.forEach(d => (w.days[d] || []).forEach(e => { if (e.tags) e.tags = e.tags.filter(x => x !== id); })));
+      plan.library.forEach(it => { if (it.tags) it.tags = it.tags.filter(x => x !== id); });
+      activeFilter = activeFilter.filter(x => x !== id);
+      libTagFilter = libTagFilter.filter(x => x !== id);
+    } else {
+      plan.focuses = plan.focuses.filter(x => x.id !== id);
+      plan.weeks.forEach(w => { if (w.focus === id) w.focus = ''; });
+    }
+    markDirty();
+    buildWeekList();
+    renderWeekNav();
+    buildOverviewGrid();
+    renderExercises();
+    renderLibraryList();
+  });
+}
+
+/* ── Wochen verschieben ────────────────────────────────── */
+/* Reihenfolge ändern und Startdaten neu vergeben: Ankerpunkt ist das früheste vorhandene Startdatum
+   (auf den Montag der jeweiligen Woche gesetzt), danach folgt jede Woche 7 Tage nach der vorherigen. */
+function moveWeek(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= plan.weeks.length) return;
+  const current = plan.weeks[weekIdx];
+  const dates = plan.weeks.map(w => w.startDate).filter(Boolean).map(mondayOf).sort();
+  const anchor = dates[0] || '';
+  const [w] = plan.weeks.splice(i, 1);
+  plan.weeks.splice(j, 0, w);
+  if (anchor) plan.weeks.forEach((wk, k) => { wk.startDate = addDays(anchor, 7 * k); });
+  weekIdx = plan.weeks.indexOf(current);
+  markDirty();
+  buildWeekList();
+  renderWeekNav();
+  renderDayTabs();
+  renderExercises();
+  buildOverviewGrid();
+  toast(t('weekMoved'));
+}
+
+/* ── Export ────────────────────────────────────────────── */
+function exportFile() {
+  const json   = JSON.stringify(plan, null, 2);
+
+  // Save-Banner 'show' temporär entfernen, damit er nicht mit in den Export geht
+  const banner = document.getElementById('save-banner');
+  banner.classList.remove('show');
+  const source = document.documentElement.outerHTML;
+  banner.classList.add('show'); // Im laufenden Tab wiederherstellen
+
+  // Datenblock ersetzen: von plan-data-Öffnungs-Tag bis zum Schließ-Tag
+  const marker1 = 'id="plan-data"';
+  const closeTag = '</' + 'script>';
+  const i1 = source.indexOf(marker1);
+  const iOpen = source.indexOf('>', i1) + 1;
+  const iClose = source.indexOf(closeTag, iOpen);
+  const updated = source.substring(0, iOpen) + '\n' + json + '\n' + source.substring(iClose);
+
+  const blob = new Blob([updated], { type: 'text/html;charset=utf-8' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = sanitizeFilename(plan.planName) + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  dirty = false;
+  document.getElementById('save-banner').classList.remove('show');
+  toast(t('fileSaved'));
+}
+
+function sanitizeFilename(s) {
+  return s.replace(/[^a-zA-ZÄÖÜäöüß0-9_\- ]/g, '').trim().replace(/\s+/g, '_') || 'Trainingsplan';
+}
+
+/* ── Helpers ───────────────────────────────────────────── */
+function findEx(id) {
+  const days = plan.weeks[weekIdx].days;
+  for (const d of DAYS) {
+    const ex = (days[d] || []).find(e => e.id === id);
+    if (ex) return ex;
+  }
+  return null;
+}
+
+function markDirty() {
+  dirty = true;
+  document.getElementById('save-banner').classList.add('show');
+}
+
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function show(id) { document.getElementById(id).style.display = 'flex'; }
+function hide(id) { document.getElementById(id).style.display = 'none'; }
+
+function overlayClose(id, e) {
+  if (e.target === document.getElementById(id)) hide(id);
+}
+
+function confirmAction(message, onConfirm) {
+  document.getElementById('confirm-message').textContent = message;
+  const oldBtn = document.getElementById('confirm-yes-btn');
+  const freshBtn = oldBtn.cloneNode(true);
+  oldBtn.replaceWith(freshBtn);
+  freshBtn.addEventListener('click', () => {
+    hide('modal-confirm');
+    onConfirm();
+  }, { once: true });
+  show('modal-confirm');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ── Start ─────────────────────────────────────────────── */
+boot();
+</script>
+
+
+</body></html>
